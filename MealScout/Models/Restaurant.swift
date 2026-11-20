@@ -30,6 +30,7 @@ struct Restaurant: Identifiable, Codable, Equatable {
     }
     
     enum CodingKeys: String, CodingKey {case id, name, tags, latitude, longitude}
+    
     init(
         id: MapIdentifier,
         name: String,

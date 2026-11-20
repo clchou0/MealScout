@@ -7,6 +7,7 @@
 
 import MapKit
 import Foundation
+import FirebaseCore
 
 struct SeedData {
     // 1. Raw Seed Data
@@ -52,6 +53,8 @@ struct SeedData {
     }
     
     static func uploadData() async throws {
+        print("Firebase project:", FirebaseApp.app()?.options.projectID ?? "not configured")
+        
         let restaurantRepository = FirebaseRestaurantRepository()
         let reviewRepository = FirebaseReviewRepository()
 
