@@ -21,16 +21,16 @@ struct RestaurantList: Codable {
 
 struct AppUser: Identifiable {
     let id: String
-    let privateData: PrivateData
-    let profile: UserProfile
+    var privateData: PrivateData = PrivateData()
+    var profile: UserProfile = UserProfile()
 }
 
 struct UserProfile: Codable {
-    var displayName: String
-    var countryCode: String?
+    var displayName: String = ""
+    var countryCode: String? = nil
 }
 
 struct PrivateData: Codable {
-    var savedLocations: [SavedLocation]
-    var restaurantLists: [RestaurantList]
+    var savedLocations: [SavedLocation] = []
+    var restaurantLists: [RestaurantList] = []
 }

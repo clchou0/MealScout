@@ -46,10 +46,12 @@ final class FirebaseReviewRepository: ReviewRepository {
         let batch = db.batch()
         
         batch.setData(try Firestore.Encoder().encode(review),
-                      forDocument: collectionRef.document(review.id.uuidString),
-                      merge: true)
+          forDocument: collectionRef.document(review.id.uuidString),
+          merge: true
+        )
         batch.setData(try Firestore.Encoder().encode(restaurant),
-                      forDocument: db.collection("restaurants").document(restaurant.id.rawValue))
+          forDocument: db.collection("restaurants").document(restaurant.id.rawValue)
+        )
         
         try await batch.commit()
     }
