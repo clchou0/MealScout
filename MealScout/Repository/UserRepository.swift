@@ -11,8 +11,8 @@ import FirebaseFirestore
 
 protocol UserRepository {
     func fetch(id: String) async throws -> AppUser
-    func saveProfile(_ profile: UserProfile, id: String) async throws
-    func savePrivateData(_ privateData: PrivateData, id: String) async throws
+    func saveProfile(profile: UserProfile, id: String) async throws
+    func savePrivateData(privateData: PrivateData, id: String) async throws
 }
 
 final class FirebaseUserRepository: UserRepository {
@@ -37,17 +37,15 @@ final class FirebaseUserRepository: UserRepository {
         return AppUser(id: id, privateData: privateData, profile: profile)
     }
     
-    func saveProfile(_ profile: UserProfile, id: String) async throws {
+    func saveProfile(profile: UserProfile, id: String) async throws {
         let data = try Firestore.Encoder().encode(profile)
         try await collectionRef
             .document(id)
             .setData(data, merge: true)
     }
     
-    func savePrivateData(_ privateData: PrivateData, id: String) async throws {
+    func savePrivateData(privateData: PrivateData, id: String) async throws {
         let data = try Firestore.Encoder().encode(privateData)
         try await privateDataRef(id).setData(data)
     }
-    
-    
 }

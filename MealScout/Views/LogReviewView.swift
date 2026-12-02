@@ -132,7 +132,8 @@ struct LogReviewView: View {
             .buttonBorderShape(.roundedRectangle(radius: 10))
         }
         //        .padding(10)
-        .sheet(isPresented: $showAccount) { AccountView().environment(session) }
+        .sheet(isPresented: $showAccount) { AccountView().environment(session)
+        }
         .onTapGesture {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }

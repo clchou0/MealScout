@@ -2,17 +2,23 @@ import Foundation
 import FirebaseAuth
 
 /// Firebase owns credential storage and restores the session between launches.
-@MainActor @Observable
+@Observable
 final class AccountSession {
     private(set) var user: User?
     private(set) var isReady = false
+    private(set) var appUser: AppUser?
+    
+    private let userRepository: UserRepository
+    
     @ObservationIgnored nonisolated(unsafe) private var listener: AuthStateDidChangeListenerHandle?
 
-    init() {
+    init(userRepository: UserRepository = FirebaseUserRepository()) {
+        self.userRepository = userRepository
         listener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             Task { @MainActor in
                 self?.user = user
                 self?.isReady = true
+                await self?.loadAppUser()
             }
         }
     }
@@ -20,15 +26,25 @@ final class AccountSession {
     deinit {
         if let listener { Auth.auth().removeStateDidChangeListener(listener) }
     }
+    
+    func loadAppUser() async {
+        guard let uid = user?.uid else {
+            appUser = nil
+            return
+        }
+        appUser = try? await userRepository.fetch(id: uid)
+    }
 
     func signIn(email: String, password: String) async throws {
         let result = try await Auth.auth().signIn(withEmail: email, password: password)
         user = result.user
+        await loadAppUser()
     }
 
     func signUp(email: String, password: String) async throws {
         let result = try await Auth.auth().createUser(withEmail: email, password: password)
         user = result.user
+        await loadAppUser()
     }
 
     func resetPassword(email: String) async throws {
@@ -38,5 +54,6 @@ final class AccountSession {
     func signOut() throws {
         try Auth.auth().signOut()
         user = nil
+        appUser = nil
     }
 }

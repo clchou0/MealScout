@@ -10,10 +10,11 @@ import MapKit
 import UIKit
 
 struct MapView: View {
-    @State private var session = AccountSession()
     @State private var showAccount = false
     @State var viewModel: MapViewModel = MapViewModel()
     @State var mapItems: [String: MKMapItem] = [:]
+    
+    @Environment(AccountSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
     @State var locationManager: MapLocationViewModel = MapLocationViewModel()
     @State var visibleMeters: Double = 0
