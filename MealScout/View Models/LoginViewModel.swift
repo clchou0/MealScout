@@ -17,7 +17,7 @@ class LoginViewModel {
     var isBusy = false
     
     var alertItem: AlertItem? = nil
-    let useCase = LoginUseCase()
+    let useCase = AuthUseCase()
     
     func submit(session: AccountSession) async {
         isBusy = true

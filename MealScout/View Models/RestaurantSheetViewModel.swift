@@ -19,9 +19,10 @@ class RestaurantSheetViewModel {
     var walkMins: Int?
     var transportMins: Int?
     
-    init(mapItem: MKMapItem, targetLocation: CLLocationCoordinate2D) {
+    init(mapItem: MKMapItem, location: CLLocationCoordinate2D?) {
         self.mapItem = mapItem
         let dest = mapItem.location.coordinate
+        guard let targetLocation = location else { return }
         Task {
             async let reviewLoad: () = loadReviews()
             async let tagLoad: () = loadTags()

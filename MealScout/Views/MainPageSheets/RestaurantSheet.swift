@@ -13,8 +13,8 @@ struct RestaurantSheet: View {
     @State var viewModel: RestaurantSheetViewModel
     @State private var navigationPath = NavigationPath()
     
-    init(mapItem: MKMapItem, targetLocation: CLLocationCoordinate2D) {
-        self.viewModel = RestaurantSheetViewModel(mapItem: mapItem, targetLocation: targetLocation)
+    init(mapItem: MKMapItem, targetLocation: CLLocationCoordinate2D?) {
+        self.viewModel = RestaurantSheetViewModel(mapItem: mapItem, location: targetLocation)
     }
     var body: some View {
         NavigationStack(path: $navigationPath) {

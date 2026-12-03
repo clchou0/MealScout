@@ -33,6 +33,9 @@ final class AccountSession {
             return
         }
         appUser = try? await userRepository.fetch(id: uid)
+        if (appUser == nil) {
+            appUser = AppUser(id: uid)
+        }
     }
 
     func signIn(email: String, password: String) async throws {

@@ -171,8 +171,10 @@ struct MapView: View {
                         }
                     }
                 }
-                Annotation("", coordinate: viewModel.targetLocationCoordinate) {
-                    TargetPin()
+                if let location = viewModel.targetLocationCoordinate {
+                    Annotation("", coordinate: location) {
+                        TargetPin()
+                    }
                 }
             }
             .mapStyle(.standard(pointsOfInterest: .including([.restaurant])))
@@ -182,6 +184,10 @@ struct MapView: View {
                 }
             }
             .onChange(of: viewModel.selectedFeature) { _, newValue in
+                guard !viewModel.selectionModeEnabled else {
+                    viewModel.selectedFeature = nil
+                    return
+                }
                 guard let feature = newValue else { return }
                 
                 guard let category = feature.pointOfInterestCategory else { return }
@@ -232,12 +238,11 @@ struct MapView: View {
     
     var mapButtonsSection: some View {
         HStack(spacing: 0) {
-            selectModeButton
-                .frame(width: 60)
-            Divider()
-                .frame(height: 24)
-            currentLocationButton
-                .frame(width: 60)
+            selectModeButton.frame(width: 60)
+            Divider().frame(height: 24)
+            currentLocationButton.frame(width: 60)
+            Divider().frame(height: 24)
+            zoomToTargetButton.frame(width: 60)
         }
         .background(RoundedRectangle(cornerRadius: 12).fill(.thinMaterial))
         //        .frame(maxHeight: 40)
@@ -273,17 +278,26 @@ struct MapView: View {
     var currentLocationButton: some View {
         Button {
             locationManager.requestPermissionAccess(onAuthorize: {
-                withAnimation(.easeInOut(duration: 0.4)) {
-                    viewModel.cameraPosition = .userLocation(fallback: .automatic)
+                if let coordinate = locationManager.currentCoordinate {
+                    viewModel.zoomToLocation(coordinate)
                 }
             }, onUnauthorized: { alertItem in
                 viewModel.alertItem = alertItem
             })
         } label: {
             Image(systemName: "location")
-            //                .padding(10)
-            //                .background(.thinMaterial)
-            //                .clipShape(Circle())
+        }
+    }
+    
+    var zoomToTargetButton: some View {
+        Button {
+            if let coordinate = viewModel.targetLocationCoordinate {
+                viewModel.zoomToLocation(coordinate)
+            } else {
+                viewModel.alertItem = AlertItem(title: "", message: "Please select a target location by tapping on the map with selection mode activated")
+            }
+        } label: {
+            Image(systemName: "location").foregroundStyle(.red)
         }
     }
     

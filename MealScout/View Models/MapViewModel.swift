@@ -28,8 +28,9 @@ class MapViewModel {
     let useCase = FilterReviewsUseCase()
     var filteredRestaurants: [Restaurant] = []
     var alertItem: AlertItem? = nil
-
-    var targetLocationCoordinate: CLLocationCoordinate2D = CLLocationCoordinate2D(latitude: -33.8688, longitude: 151.2093)
+    
+    var targetLocationCoordinate: CLLocationCoordinate2D? = nil
+    // CLLocationCoordinate2D(latitude: -33.8688, longitude: 151.2093)
     var selectionModeEnabled: Bool = false
     
     init() {
@@ -65,7 +66,8 @@ class MapViewModel {
     }
     
     func reloadFilteredRestaurants() async {
-        let result = await useCase.execute(filter: filter, targetLocation: targetLocationCoordinate)
+        if (targetLocationCoordinate == nil) { return }
+        let result = await useCase.execute(filter: filter, targetLocation: targetLocationCoordinate!)
         switch result {
             case .success(let restaurants): filteredRestaurants = restaurants
             case .failure(let error): print(error)
@@ -139,7 +141,7 @@ class MapViewModel {
         do {
             try await Task.sleep(for: .milliseconds(500))
         }
-        catch { print("\(error.localizedDescription)") }
+        catch { alertItem = AlertItem(title: "Error", message: "\(error.localizedDescription)") }
         
         guard selectionModeEnabled && !presentRestaurantSheet else { return }
         

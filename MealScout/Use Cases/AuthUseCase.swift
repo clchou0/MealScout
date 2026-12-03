@@ -22,7 +22,7 @@ enum AuthError: LocalizedError {
 }
 
 
-struct LoginUseCase {
+struct AuthUseCase {
     func login(session: AccountSession, email: String, password: String) async -> Result<Void, Error> {
         let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
