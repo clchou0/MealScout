@@ -22,6 +22,7 @@ class MapViewModel {
     var presentRestaurantSheet: Bool = false
     var presentFilterSheet: Bool = false
     var presentResultsSheet: Bool = false
+    var saveLocationPresented: Bool = false
     
     var mapItem: MKMapItem? = nil
     var filter = FilterObject()

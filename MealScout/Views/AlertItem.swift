@@ -48,16 +48,16 @@ struct AlertItemModifier: ViewModifier {
                     alertItem = nil
                 }
                 
-                if (item.cancelDelegate != nil) {
-                    Button("\(item.cancelLabel ?? "Cancel")") {
-                        item.cancelDelegate!()
+                if let cancel = item.cancelDelegate {
+                    Button(item.cancelLabel ?? "Cancel", role: .cancel) {
+                        cancel()
                         alertItem = nil
                     }
                 }
                 
-                if (item.button3Delegate != nil) {
+                if let third = item.button3Delegate {
                     Button(item.button3Label) {
-                        item.button3Delegate!()
+                        third()
                         alertItem = nil
                     }
                 }

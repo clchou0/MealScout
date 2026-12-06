@@ -46,8 +46,14 @@ final class AccountSession {
 
     func signUp(email: String, password: String) async throws {
         let result = try await Auth.auth().createUser(withEmail: email, password: password)
+        let uid = result.user.uid
+
+        let empty = AppUser(id: uid)                       // defaults from your model
+        try await userRepository.saveProfile(profile: empty.profile, id: uid)
+        try await userRepository.savePrivateData(privateData: empty.privateData, id: uid)
+
         user = result.user
-        await loadAppUser()
+        appUser = empty                                    // no need to fetch what you just wrote
     }
 
     func resetPassword(email: String) async throws {
@@ -58,5 +64,10 @@ final class AccountSession {
         try Auth.auth().signOut()
         user = nil
         appUser = nil
+    }
+    func addSavedLocation(location: SavedLocation) {
+        if var user = self.appUser {
+            user.privateData.savedLocations.append(location)
+        }
     }
 }

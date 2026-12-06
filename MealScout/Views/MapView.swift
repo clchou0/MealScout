@@ -22,120 +22,121 @@ struct MapView: View {
     @AppStorage("isDarkMode") private var isDarkMode = false
     @Environment(\.colorScheme) private var colorScheme
     @State private var appearanceSnapshot: UIView?
+    @State private var saveLocationView: SaveLocationView? = nil
     
-    @Environment(\.accessibilityReduceMotion)
-    private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     var body: some View {
-        ZStack {
-            mapComponent
-                .overlay(alignment: .bottom) {
-                    operationsButtonsSection.offset(x: 0, y: -80)
-                }
-            
-            HStack {
-                VStack {
-                    HStack {
-                        accountsToolBar
-                        Spacer()
-                    }
+        mapComponent
+            .overlay(alignment: .bottom) {
+                operationsButtonsSection.offset(y: -80)
+            }
+            .overlay(alignment: .topLeading) {
+                accountsToolBar
                     .padding(.leading, 16)
-                    Spacer()
+            }
+            .overlay(alignment: .topTrailing) {
+                VStack(alignment: .trailing) {
+                    mapButtonsSection
+                    if let _ = session.appUser, viewModel.selectionModeEnabled {
+                        saveLocationButton
+                    }
+                }
+                .padding(.top, 80)
+                .padding(.trailing, 16)
+            }
+            .overlay {
+                if let popup = saveLocationView {
+                    ZStack {
+                        Color.black.opacity(0.3)
+                            .ignoresSafeArea()
+                            .onTapGesture { self.saveLocationView = nil }
+                        popup
+                    }
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                Button { changeAppearance() } label: {
+                    Image(systemName: isDarkMode ? "sun.max.fill" : "moon.fill")
+                        .foregroundStyle(.primary)
+                        .frame(width: 44, height: 44)
+                        .background(.regularMaterial, in: Circle())
+                        .contentTransition(UIAccessibility.isReduceMotionEnabled ? .identity : .symbolEffect(.replace))
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 80)
+            }
+            .onChange(of: colorScheme) { _, _ in
+                if let snapshot = appearanceSnapshot {
+                    DispatchQueue.main.async {
+                        UIView.animate(withDuration: 0.35) {
+                            snapshot.alpha = 0
+                        } completion: { _ in
+                            snapshot.removeFromSuperview()
+                            appearanceSnapshot = nil
+                        }
+                    }
                 }
             }
             
-            HStack {
-                Spacer()
-                VStack {
-                    mapButtonsSection
-                    Spacer()
+            .environment(session)
+            .sheet(isPresented: $showAccount) {
+                AccountView().environment(session)
+            }
+            .sheet(isPresented: $viewModel.presentRestaurantSheet, onDismiss: {
+                viewModel.selectedFeature = nil
+                viewModel.mapItem = nil
+                Task {
+                    await viewModel.reloadFilteredRestaurants()
+                }
+            }) {
+                if let item = viewModel.mapItem {
+                    RestaurantSheet(mapItem: item, targetLocation: viewModel.targetLocationCoordinate)
+                        .environment(session)
+                        .cornerRadius(0)
+                        .presentationDetents([.large])
                 }
             }
-            .padding(.top, 80)
-            .padding(.trailing, 16)
-        }
-        .overlay(alignment: .topTrailing) {
-            Button { changeAppearance() } label: {
-                Image(systemName: isDarkMode ? "sun.max.fill" : "moon.fill")
-                    .foregroundStyle(.primary)
-                    .frame(width: 44, height: 44)
-                    .background(.regularMaterial, in: Circle())
-                    .contentTransition(UIAccessibility.isReduceMotionEnabled ? .identity : .symbolEffect(.replace))
+            .onAppear() {
+                Task {
+                    await viewModel.checkForSharedPlace()
+                    await viewModel.loadFirebaseData()
+                }
+                locationManager.requestPermissionAccess(
+                    onAuthorize: {
+                        viewModel.cameraPosition = .userLocation(fallback: .automatic)
+                        
+                        if let coord = locationManager.currentCoordinate {
+                            viewModel.targetLocationCoordinate = coord
+                        }
+                    },
+                    onUnauthorized: { _ in}
+                )
             }
-            .buttonStyle(.plain)
-            .padding(.trailing, 80)
-        }
-        .onChange(of: colorScheme) { _, _ in
-            if let snapshot = appearanceSnapshot {
-                DispatchQueue.main.async {
-                    UIView.animate(withDuration: 0.35) {
-                        snapshot.alpha = 0
-                    } completion: { _ in
-                        snapshot.removeFromSuperview()
-                        appearanceSnapshot = nil
-                    }
+            .onChange(of: scenePhase) { _, phase in
+                Task {
+                    if phase == .active { await viewModel.checkForSharedPlace() }
                 }
             }
-        }
-        
-        .environment(session)
-        .sheet(isPresented: $showAccount) {
-            AccountView().environment(session)
-        }
-        .sheet(isPresented: $viewModel.presentRestaurantSheet, onDismiss: {
-            viewModel.selectedFeature = nil
-            viewModel.mapItem = nil
-            Task {
-                await viewModel.reloadFilteredRestaurants()
+            .onChange(of: viewModel.targetLocationCoordinate) { _, _ in
+                Task {
+                    await viewModel.reloadFilteredRestaurants()
+                }
             }
-        }) {
-            if let item = viewModel.mapItem {
-                RestaurantSheet(mapItem: item, targetLocation: viewModel.targetLocationCoordinate)
-                    .environment(session)
-                    .cornerRadius(0)
-                    .presentationDetents([.large])
+            .sheet(isPresented: $viewModel.presentFilterSheet, onDismiss: {
+                Task { await viewModel.reloadFilteredRestaurants() }
+            }) {
+                FiltersSheet(filter: $viewModel.filter)
             }
-        }
-        .onAppear() {
-            Task {
-                await viewModel.checkForSharedPlace()
-                await viewModel.loadFirebaseData()
-            }
-            locationManager.requestPermissionAccess(
-                onAuthorize: {
-                    viewModel.cameraPosition = .userLocation(fallback: .automatic)
-                    
-                    if let coord = locationManager.currentCoordinate {
-                        viewModel.targetLocationCoordinate = coord
-                    }
+            .sheet(isPresented: $viewModel.presentResultsSheet, onDismiss: {
+                Task { await viewModel.reloadFilteredRestaurants() }
+            }) {
+                FilterResultsSheet(delegate: { id in
+                    viewModel.goToRestaurant(id: id)
                 },
-                onUnauthorized: { _ in}
-            )
-        }
-        .onChange(of: scenePhase) { _, phase in
-            Task {
-                if phase == .active { await viewModel.checkForSharedPlace() }
+                                   filteredRestaurants: viewModel.filteredRestaurants)
             }
-        }
-        .onChange(of: viewModel.targetLocationCoordinate) { _, _ in
-            Task {
-                await viewModel.reloadFilteredRestaurants()
-            }
-        }
-        .sheet(isPresented: $viewModel.presentFilterSheet, onDismiss: {
-            Task { await viewModel.reloadFilteredRestaurants() }
-        }) {
-            FiltersSheet(filter: $viewModel.filter)
-        }
-        .sheet(isPresented: $viewModel.presentResultsSheet, onDismiss: {
-            Task { await viewModel.reloadFilteredRestaurants() }
-        }) {
-            FilterResultsSheet(delegate: { id in
-                viewModel.goToRestaurant(id: id)
-            },
-                               filteredRestaurants: viewModel.filteredRestaurants)
-        }
-        .resultAlert(alertItem: $viewModel.alertItem)
+            .resultAlert(alertItem: $viewModel.alertItem)
     }
     
     @MainActor
@@ -245,7 +246,6 @@ struct MapView: View {
             zoomToTargetButton.frame(width: 60)
         }
         .background(RoundedRectangle(cornerRadius: 12).fill(.thinMaterial))
-        //        .frame(maxHeight: 40)
     }
     
     var selectModeButton: some View {
@@ -298,6 +298,24 @@ struct MapView: View {
             }
         } label: {
             Image(systemName: "location").foregroundStyle(.red)
+        }
+    }
+    
+    var saveLocationButton: some View {
+        Button {
+            if let coordinate = viewModel.targetLocationCoordinate {
+                saveLocationView = SaveLocationView(coordinate: coordinate, delegate: {
+                    self.saveLocationView = nil
+                })
+            }
+            else {
+                viewModel.alertItem = AlertItem(title: "Error", message: "Please select a location by tapping on the screen before saving")
+            }
+        } label:  {
+            Image(systemName: "bookmark")
+                .foregroundStyle(.red)
+                .background(RoundedRectangle(cornerRadius: 12).fill(.thinMaterial))
+                .frame(width: 60, height: 44)
         }
     }
     

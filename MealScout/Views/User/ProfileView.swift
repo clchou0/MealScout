@@ -10,6 +10,15 @@ import SwiftUI
 struct ProfileView: View {
     @Environment(AccountSession.self) private var session
     @State private var viewModel: ProfileViewModel
+    private static let countryCodes = Locale.Region.isoRegions
+        .map(\.identifier)
+        .filter { $0.count == 2 }
+        .sorted {
+            (Locale.current.localizedString(forRegionCode: $0) ?? $0)
+                .localizedStandardCompare(Locale.current.localizedString(forRegionCode: $1) ?? $1)
+                == .orderedAscending
+        }
+    
     init(appUser: AppUser) {
         viewModel = ProfileViewModel(user: appUser)
     }
@@ -18,31 +27,64 @@ struct ProfileView: View {
         Section {
             Picker("", selection: $viewModel.pageStatus) {
                 ForEach(ProfilePageStatus.allCases, id: \.self) { tab in
-                    Image(systemName: tab.icon).tag(tab)
+                    let fillStr = tab == viewModel.pageStatus ? ".fill" : ""
+                    Image(systemName: tab.icon + fillStr).tag(tab)
                 }
             }
             .pickerStyle(.segmented)
         }
     }
+
+    var profileForm: some View {
+        Section("My details") {
+            LabeledContent("Display name") {
+                TextField("Your name", text: $viewModel.user.profile.displayName)
+                    .multilineTextAlignment(.trailing)
+            }
+
+            Picker("Nationality", selection: $viewModel.user.profile.countryCode) {
+                Text("Not provided").tag(String?.none)
+                ForEach(Self.countryCodes, id: \.self) {
+                    Text(Locale.current.localizedString(forRegionCode: $0) ?? $0).tag(Optional($0))
+                }
+            }
+            .pickerStyle(.navigationLink)
+
+            HStack {
+                Spacer()
+                Button("Save profile") { Task { await viewModel.saveProfile() } }
+                Spacer()
+            }
+        }
+    }
+    
+    
     
     var body: some View {
         Form {
-            sectionPicker
-            
-            // Page
-            ScrollView {
-                switch(viewModel.pageStatus) {
-                case .profile: Text("")
-                case .reviews: Text("")
-                case .locations: Text("")
-                case .restaurants: Text("")
-                    
+            switch viewModel.pageStatus {
+            case .profile:     profileForm
+            case .reviews:     Text("Reviews")
+            case .locations:   Text("Places")
+            case .restaurants: Text("Lists")
+            }
+        }
+        .safeAreaInset(edge: .top) {
+            Picker("", selection: $viewModel.pageStatus) {
+                ForEach(ProfilePageStatus.allCases, id: \.self) { tab in
+                    Image(systemName: tab.icon).tag(tab)
                 }
             }
-            
-            Section {
-                Button("Log out", role: .destructive) { viewModel.showSignout = true }
-            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button("Log out", role: .destructive) { viewModel.showSignout = true }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(.bar)
         }
         .confirmationDialog("Log out of MealScout?", isPresented: $viewModel.showSignout, titleVisibility: .visible) {
             Button("Log out", role: .destructive) {

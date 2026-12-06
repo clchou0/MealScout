@@ -23,6 +23,7 @@ enum AuthError: LocalizedError {
 
 
 struct AuthUseCase {
+    let userRepository = FirebaseUserRepository()
     func login(session: AccountSession, email: String, password: String) async -> Result<Void, Error> {
         let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
@@ -40,6 +41,7 @@ struct AuthUseCase {
         do {
             try await session.signUp(email: cleanEmail, password: password)
         }
+        
         catch { return .failure(error) }
         return .success(())
     }
