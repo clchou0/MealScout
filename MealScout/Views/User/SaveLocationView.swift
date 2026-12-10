@@ -30,9 +30,7 @@ struct SaveLocationView: View {
             TextField("Name (e.g. Work)", text: $name)
                 .textFieldStyle(.roundedBorder)
 
-            if !errorText.isEmpty {
-                Text(errorText).font(.footnote).foregroundStyle(.red)
-            }
+            Text(errorText).font(.footnote).foregroundStyle(.red)
 
             HStack {
                 Button("Cancel") { delegate() }
@@ -59,7 +57,7 @@ struct SaveLocationView: View {
             switch await useCase.execute(user: user, location: location) {
             case .success:
                 session.addSavedLocation(location: location)
-                delegate()                                 // only close after success
+                delegate()
             case .failure(let error):
                 errorText = error.errorDescription ?? "Couldn't save."
             }

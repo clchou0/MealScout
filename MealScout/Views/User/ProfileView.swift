@@ -59,7 +59,6 @@ struct ProfileView: View {
     }
     
     
-    
     var body: some View {
         Form {
             switch viewModel.pageStatus {

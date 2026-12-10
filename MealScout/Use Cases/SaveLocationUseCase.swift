@@ -12,7 +12,7 @@ enum SaveLocationError: LocalizedError {
     case repeatedName
     case databaseError
     
-    var errorDescription: String {
+    var errorDescription: String? {
         switch(self) {
         case .invalidName: return "Please type in a valid name"
         case .repeatedName: return "A location with name already exists, please use a new one"
@@ -29,15 +29,17 @@ class SaveLocationUseCase {
     }
     
     func execute(user: AppUser, location: SavedLocation) async -> Result<Void, SaveLocationError> {
-        var data = user.privateData
+        let data = user.privateData
         
         guard !location.name.isEmpty else { return .failure(.invalidName) }
         guard !data.savedLocations.contains(where: {$0.name == location.name}) else {
             return .failure(.repeatedName)
         }
-        data.savedLocations.append(location)
+        
+        var updatedUser = user
+        updatedUser.privateData.savedLocations.append(location)
         do {
-            try await userRepository.savePrivateData(privateData: data, id: user.id)
+            try await userRepository.savePrivateData(privateData: updatedUser.privateData, id: user.id)
         } catch {
             return .failure(.databaseError)
         }

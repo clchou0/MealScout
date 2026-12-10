@@ -66,8 +66,6 @@ final class AccountSession {
         appUser = nil
     }
     func addSavedLocation(location: SavedLocation) {
-        if var user = self.appUser {
-            user.privateData.savedLocations.append(location)
-        }
+        appUser?.privateData.savedLocations.append(location)
     }
 }
