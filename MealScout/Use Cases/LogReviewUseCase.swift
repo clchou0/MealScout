@@ -27,7 +27,7 @@ enum LogReviewError: Equatable, LocalizedError {
         case .authenticationRequired: "Please log in before submitting a review"
         case .invalidMealOccasion: "Please enter when you had the meal"
         case .dishesEmpty: "Please enter at least one dish you had for the meal"
-        case .invalidDish: "Please enter corect details for the dishes"
+        case .invalidDish: "Please enter correct details for the dishes"
         case .invalidPrice: "Please enter a valid value for total price"
         case .invalidDeal: "Please leave the deal empty or enter a valid value"
         case .invalidDiners: "Please enter a valid number of diners"
@@ -76,7 +76,7 @@ class LogReviewUseCase {
         
 
         do {
-            // find restaurant by id key, if not found would create one and geyt back to it
+            // find restaurant by id key, if not found would create one and get back to it
             var foundRestaurant = try await restaurantRepository.findOrCreateRestaurant(id: restaurantIdentifier, restaurantName: restaurantName, lat: lat, lng: lng)
             // Unique tags to ensure nothing comes in multiple times
             foundRestaurant.tags = Array(Set(foundRestaurant.tags + addedRestaurantTags))

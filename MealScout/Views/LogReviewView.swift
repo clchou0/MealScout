@@ -122,25 +122,31 @@ struct LogReviewView: View {
             }
             .formStyle(.automatic)
             
-            Button(session.user == nil ? "Log in to submit review" : "Submit Review") {
+            Button {
                 guard session.user != nil else { showAccount = true; return }
                 Task {
                     await viewModel.submitReview { dismiss() }
                 }
+            } label: {
+                HStack {
+                    Spacer()
+                    if (viewModel.isBusy) { ProgressView() }
+                    Text("Save")
+                    Spacer()
+                }.padding(10)
             }
+            .disabled(viewModel.isBusy)
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: 10))
+            .frame(maxWidth: 400)
         }
-        //        .padding(10)
-        .sheet(isPresented: $showAccount) { AccountView().environment(session)
-        }
+        .sheet(isPresented: $showAccount) { AccountView() }
         .onTapGesture {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
         .interactiveDismissDisabled()
         .resultAlert(alertItem: $viewModel.alertItem)
-        .sensoryFeedback(.success, trigger: viewModel.successFeedback)
-        .sensoryFeedback(.error, trigger: viewModel.errorFeedback)
+        .disabled(viewModel.isBusy)
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

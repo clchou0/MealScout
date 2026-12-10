@@ -10,6 +10,7 @@ import MapKit
 import SwiftUI
 
 struct RestaurantSheet: View {
+    @Environment(AccountSession.self) private var session
     @State var viewModel: RestaurantSheetViewModel
     @State private var navigationPath = NavigationPath()
     
@@ -87,7 +88,7 @@ struct RestaurantSheet: View {
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.roundedRectangle(radius: 10))
-        .disabled(viewModel.mapItem.name == nil || viewModel.mapItem.identifier == nil)
+        .disabled(viewModel.mapItem.name == nil || viewModel.mapItem.identifier == nil || session.user == nil)
         .frame(maxWidth: 135)
     }
     

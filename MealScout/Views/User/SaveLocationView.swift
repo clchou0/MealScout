@@ -15,6 +15,7 @@ struct SaveLocationView: View {
     let delegate: ()->Void
     let useCase = SaveLocationUseCase()
     @State var errorText: String = ""
+    @State var isSaving = false
     
     init(coordinate: CLLocationCoordinate2D, delegate: @escaping () -> Void) {
         self.coordinate = coordinate
@@ -36,8 +37,16 @@ struct SaveLocationView: View {
                 Button("Cancel") { delegate() }
                     .frame(maxWidth: .infinity)
                 Divider()
-                Button("Save") { save() }
-                    .frame(maxWidth: .infinity)
+                Button {
+                    Task {
+                        isSaving = true
+                        defer { isSaving = false }
+                        await save()
+                    }
+                } label: {
+                    if isSaving { ProgressView() } else { Text("Save") }
+                }
+                .disabled(isSaving)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -46,7 +55,7 @@ struct SaveLocationView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
     }
     
-    private func save() {
+    private func save() async {
         guard let user = session.appUser else { return }
         let location = SavedLocation(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),

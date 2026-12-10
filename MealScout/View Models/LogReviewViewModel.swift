@@ -36,8 +36,7 @@ class LogReviewViewModel {
     
     var alertItem: AlertItem? = nil
     let useCase: LogReviewUseCase = LogReviewUseCase()
-    var successFeedback = 0
-    var errorFeedback = 0
+    var isBusy = false
     
     init(restaurantIdentifier: MapIdentifier, restaurantName: String, lat: Double, lng: Double) {
         self.restaurantIdentifier = restaurantIdentifier
@@ -52,6 +51,9 @@ class LogReviewViewModel {
     
     @MainActor
     func submitReview(dismiss: @escaping () -> Void) async {
+        self.isBusy = true
+        defer { self.isBusy = false }
+        
         let result = await useCase.execute(
             mealOccasion: mealOccasion,
             dishes: dishes, numDiners: numDiners,
@@ -68,12 +70,8 @@ class LogReviewViewModel {
         
         switch (result) {
         case .failure(let error):
-//            alertItem = AlertItem(title: "Error", message: error.errorDescription ?? "Unknown...")
-            errorFeedback += 1
             alertItem = AlertItem(title: "Error", message: error.errorDescription ?? "Please try again.")
         case .success(let message):
-//            alertItem = AlertItem(title: "Success", message: message, delegate: { dismiss() })
-            successFeedback += 1
             alertItem = AlertItem(title: "Success", message: message, delegate: { dismiss() })
         }
     }
