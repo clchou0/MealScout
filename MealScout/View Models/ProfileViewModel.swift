@@ -23,20 +23,26 @@ enum ProfilePageStatus: CaseIterable {
 class ProfileViewModel {
     var pageStatus: ProfilePageStatus = .profile
     
-    var user: AppUser
     var showSignout = false
     var alertItem: AlertItem? = nil
     let useCase = SaveUserDetailsUseCase()
+    
+    var pendingName: String = ""
+    var pendingCountry: String? = nil
  
-    init(user: AppUser) {
-        self.user = user
+    init() {
+        
     }
     
-    func saveProfile() async {
-        let result = await useCase.saveProfile(appUser: user)
+    func saveProfile(id: String, onSuccess: ()->Void) async {
+        let result = await useCase.saveProfile(pendingName: pendingName, pendingCountry: pendingCountry, id: id)
         switch (result) {
-        case .success: alertItem = AlertItem(title: "Success", message: "Your changes have been saved!")
-        case .failure(let error): alertItem = AlertItem(title: "Error", message: error.localizedDescription)
+        case .success:
+            onSuccess()
+            alertItem = AlertItem(title: "Success", message: "Your changes have been saved!")
+            return
+        case .failure(let error):
+            alertItem = AlertItem(title: "Error", message: error.localizedDescription)
         }
     }
 }

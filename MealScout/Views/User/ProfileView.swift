@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ProfileView: View {
     @Environment(AccountSession.self) private var session
-    @State private var viewModel: ProfileViewModel
+    @State private var viewModel = ProfileViewModel()
     private static let countryCodes = Locale.Region.isoRegions
         .map(\.identifier)
         .filter { $0.count == 2 }
@@ -19,9 +19,7 @@ struct ProfileView: View {
                 == .orderedAscending
         }
     
-    init(appUser: AppUser) {
-        viewModel = ProfileViewModel(user: appUser)
-    }
+    init() {}
     
     var sectionPicker: some View {
         Section {
@@ -34,15 +32,15 @@ struct ProfileView: View {
             .pickerStyle(.segmented)
         }
     }
-
+    
     var profileForm: some View {
         Section("My details") {
             LabeledContent("Display name") {
-                TextField("Your name", text: $viewModel.user.profile.displayName)
+                TextField("Your name", text: $viewModel.pendingName)
                     .multilineTextAlignment(.trailing)
             }
 
-            Picker("Nationality", selection: $viewModel.user.profile.countryCode) {
+            Picker("Nationality", selection: $viewModel.pendingCountry) {
                 Text("Not provided").tag(String?.none)
                 ForEach(Self.countryCodes, id: \.self) {
                     Text(Locale.current.localizedString(forRegionCode: $0) ?? $0).tag(Optional($0))
@@ -52,8 +50,23 @@ struct ProfileView: View {
 
             HStack {
                 Spacer()
-                Button("Save profile") { Task { await viewModel.saveProfile() } }
+                Button("Save profile") {
+                    if let id = session.appUser?.id {
+                        Task {
+                            await viewModel.saveProfile(
+                                id: id,
+                                onSuccess: { session.updateProfile(name: viewModel.pendingName, countryCode: viewModel.pendingCountry) }
+                            )
+                        }
+                    }
+                }
                 Spacer()
+            }
+        }
+        .onAppear {
+            if let profile = session.appUser?.profile {
+                viewModel.pendingName = profile.displayName
+                viewModel.pendingCountry = profile.countryCode
             }
         }
     }

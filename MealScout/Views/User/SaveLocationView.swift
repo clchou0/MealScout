@@ -12,14 +12,13 @@ struct SaveLocationView: View {
     @Environment(AccountSession.self) private var session
     @State var name: String = ""
     let coordinate: CLLocationCoordinate2D
-    let delegate: ()->Void
-    let useCase = SaveLocationUseCase()
+    let onUnspawn: ()->Void
     @State var errorText: String = ""
     @State var isSaving = false
     
-    init(coordinate: CLLocationCoordinate2D, delegate: @escaping () -> Void) {
+    init(coordinate: CLLocationCoordinate2D, onUnspawn: @escaping () -> Void) {
         self.coordinate = coordinate
-        self.delegate = delegate
+        self.onUnspawn = onUnspawn
     }
     
     var body: some View {
@@ -34,7 +33,7 @@ struct SaveLocationView: View {
             Text(errorText).font(.footnote).foregroundStyle(.red)
 
             HStack {
-                Button("Cancel") { delegate() }
+                Button("Cancel") { onUnspawn() }
                     .frame(maxWidth: .infinity)
                 Divider()
                 Button {
@@ -47,6 +46,7 @@ struct SaveLocationView: View {
                     if isSaving { ProgressView() } else { Text("Save") }
                 }
                 .disabled(isSaving)
+                .frame(maxWidth: .infinity)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -56,20 +56,24 @@ struct SaveLocationView: View {
     }
     
     private func save() async {
-        guard let user = session.appUser else { return }
-        let location = SavedLocation(
-            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-            latitude: coordinate.latitude,
-            longitude: coordinate.longitude
-        )
-        Task {
-            switch await useCase.execute(user: user, location: location) {
-            case .success:
-                session.addSavedLocation(location: location)
-                delegate()
-            case .failure(let error):
-                errorText = error.errorDescription ?? "Couldn't save."
-            }
+        guard var data = session.appUser?.privateData else { return }
+        let name = self.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        guard !name.isEmpty else {
+            self.errorText = "Please enter a valid name."
+            return
+        }
+        guard !data.savedLocations.contains(where: { $0.name == name }) else {
+            self.errorText = "A location with \(name) already exists. Please choose a different name."
+            return
+        }
+        
+        data.savedLocations.append(SavedLocation(name: name, latitude: coordinate.latitude, longitude: coordinate.longitude))
+        do {
+            try await session.updateUserData(data)
+            onUnspawn()
+        } catch {
+            self.errorText = error.localizedDescription
         }
     }
 }

@@ -304,7 +304,7 @@ struct MapView: View {
     var saveLocationButton: some View {
         Button {
             if let coordinate = viewModel.targetLocationCoordinate {
-                saveLocationView = SaveLocationView(coordinate: coordinate, delegate: {
+                saveLocationView = SaveLocationView(coordinate: coordinate, onUnspawn: {
                     self.saveLocationView = nil
                 })
             }

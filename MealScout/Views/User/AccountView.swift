@@ -15,8 +15,8 @@ struct AccountView: View {
                 }
             }
             // Logged in
-            else if let _ = session.user, let appUser = session.appUser {
-                ProfileView(appUser: appUser)
+            else if let _ = session.user, let _ = session.appUser {
+                ProfileView()
             }
             else {
                 LoginView()

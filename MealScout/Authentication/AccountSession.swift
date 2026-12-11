@@ -1,6 +1,18 @@
 import Foundation
 import FirebaseAuth
 
+enum UserError: LocalizedError {
+    case authenticationRequired
+    case databaseError
+
+    var localizedDescription: String? {
+        switch self {
+        case .authenticationRequired: return "Please sign in first."
+        case .databaseError: return "Database error, please try again."
+        }
+    }
+}
+
 /// Firebase owns credential storage and restores the session between launches.
 @Observable
 final class AccountSession {
@@ -65,7 +77,22 @@ final class AccountSession {
         user = nil
         appUser = nil
     }
+    
     func addSavedLocation(location: SavedLocation) {
         appUser?.privateData.savedLocations.append(location)
+    }
+    
+    func updateProfile(name: String, countryCode: String?) {
+        appUser?.profile.displayName = name
+        appUser?.profile.countryCode = countryCode
+    }
+    
+    func updateUserData(_ data: PrivateData) async throws {
+        guard var user = self.appUser else { return }
+        do {
+            try await userRepository.savePrivateData(privateData: data, id: user.id)
+        }
+        user.privateData = data
+        self.appUser = user
     }
 }

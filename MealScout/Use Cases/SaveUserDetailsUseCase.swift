@@ -14,9 +14,9 @@ class SaveUserDetailsUseCase {
         self.userRepository = userRepository
     }
     
-    func saveProfile(appUser: AppUser) async -> Result<Void, Error> {
+    func saveProfile(pendingName: String, pendingCountry: String?, id: String) async -> Result<Void, Error> {
         do {
-            try await userRepository.saveProfile(profile: appUser.profile, id: appUser.id)
+            try await userRepository.saveProfile(profile: UserProfile(displayName: pendingName, countryCode: pendingCountry), id: id)
         } catch {
             return .failure(error)
         }
