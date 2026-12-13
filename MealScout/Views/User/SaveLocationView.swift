@@ -12,13 +12,13 @@ struct SaveLocationView: View {
     @Environment(AccountSession.self) private var session
     @State var name: String = ""
     let coordinate: CLLocationCoordinate2D
-    let onUnspawn: ()->Void
+    let onCollapse: ()->Void
     @State var errorText: String = ""
     @State var isSaving = false
     
-    init(coordinate: CLLocationCoordinate2D, onUnspawn: @escaping () -> Void) {
+    init(coordinate: CLLocationCoordinate2D, onCollapse: @escaping () -> Void) {
         self.coordinate = coordinate
-        self.onUnspawn = onUnspawn
+        self.onCollapse = onCollapse
     }
     
     var body: some View {
@@ -33,7 +33,7 @@ struct SaveLocationView: View {
             Text(errorText).font(.footnote).foregroundStyle(.red)
 
             HStack {
-                Button("Cancel") { onUnspawn() }
+                Button("Cancel") { onCollapse() }
                     .frame(maxWidth: .infinity)
                 Divider()
                 Button {
@@ -71,7 +71,7 @@ struct SaveLocationView: View {
         data.savedLocations.append(SavedLocation(name: name, latitude: coordinate.latitude, longitude: coordinate.longitude))
         do {
             try await session.updateUserData(data)
-            onUnspawn()
+            onCollapse()
         } catch {
             self.errorText = error.localizedDescription
         }

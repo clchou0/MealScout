@@ -1,5 +1,5 @@
 //
-//  AccountView.swift
+//  LoginView.swift
 //  MealScout
 //
 //  Created by CLChou on 2026/11/27.
@@ -90,5 +90,5 @@ struct LoginView: View {
 }
 
 #Preview {
-    AccountView()
+    
 }

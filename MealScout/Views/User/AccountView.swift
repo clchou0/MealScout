@@ -1,10 +1,12 @@
 import SwiftUI
 import FirebaseAuth
+import MapKit
 
 struct AccountView: View {
     @Environment(AccountSession.self) private var session
     @Environment(\.dismiss) private var dismiss
     
+    let onNavigate: (CLLocationCoordinate2D) -> Void
     @State private var viewModel = LoginViewModel()
     
     var body: some View {
@@ -16,7 +18,7 @@ struct AccountView: View {
             }
             // Logged in
             else if let _ = session.user, let _ = session.appUser {
-                ProfileView()
+                ProfileView(onNavigate: onNavigate)
             }
             else {
                 LoginView()

@@ -8,7 +8,8 @@
 import Foundation
 import CoreLocation
 
-struct SavedLocation: Codable {
+struct SavedLocation: Codable, Identifiable {
+    var id: UUID = UUID()
     var name: String          // "Work"
     var latitude: Double      // raw lat/lon, same as Restaurant
     var longitude: Double

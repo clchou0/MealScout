@@ -45,4 +45,46 @@ class ProfileViewModel {
             alertItem = AlertItem(title: "Error", message: error.localizedDescription)
         }
     }
+    
+    func deleteLocation(id: UUID, session: AccountSession, name: String)  {
+        alertItem = AlertItem(
+            title: "Delete",
+            message: "You will delete the location named \(name)",
+            delegate: {
+                Task {
+                    guard var data = session.appUser?.privateData else { return }
+                    data.savedLocations.removeAll { $0.id == id }
+                    do {
+                        try await session.updateUserData(data)
+                    } catch {
+                        self.alertItem = AlertItem(title: "Error", message: error.localizedDescription)
+                    }
+                }
+            },
+            cancelDelegate: {}
+        )
+    }
+    
+    func renameLocation(id: UUID, newName: String, session: AccountSession) async -> Bool {
+        guard var data = session.appUser?.privateData else { return false }
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else {
+            alertItem = AlertItem(title: "Error", message: "Please enter a valid name")
+            return false
+        }
+        guard !data.savedLocations.contains(where: { $0.name == name && $0.id != id }) else {
+            alertItem = AlertItem(title: "Error", message: "You have already saved a place called \(name)")
+            return false
+        }
+        
+        guard let i = data.savedLocations.firstIndex(where: { $0.id == id }) else { return false }
+        data.savedLocations[i].name = name
+        do {
+            try await session.updateUserData(data)
+        } catch {
+            alertItem = AlertItem(title: "Error", message: error.localizedDescription)
+            return false
+        }
+        return true
+    }
 }

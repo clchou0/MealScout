@@ -50,7 +50,6 @@ struct MapView: View {
                     ZStack {
                         Color.black.opacity(0.3)
                             .ignoresSafeArea()
-                            .onTapGesture { self.saveLocationView = nil }
                         popup
                     }
                 }
@@ -81,7 +80,10 @@ struct MapView: View {
             
             .environment(session)
             .sheet(isPresented: $showAccount) {
-                AccountView().environment(session)
+                AccountView(onNavigate: { location in
+                    viewModel.targetLocationCoordinate = location
+                    viewModel.zoomToLocation(location)
+                })
             }
             .sheet(isPresented: $viewModel.presentRestaurantSheet, onDismiss: {
                 viewModel.selectedFeature = nil
@@ -304,7 +306,7 @@ struct MapView: View {
     var saveLocationButton: some View {
         Button {
             if let coordinate = viewModel.targetLocationCoordinate {
-                saveLocationView = SaveLocationView(coordinate: coordinate, onUnspawn: {
+                saveLocationView = SaveLocationView(coordinate: coordinate, onCollapse: {
                     self.saveLocationView = nil
                 })
             }

@@ -6,10 +6,14 @@
 //
 
 import SwiftUI
+import MapKit
 
 struct ProfileView: View {
     @Environment(AccountSession.self) private var session
+    @Environment(\.dismiss) var dismiss
     @State private var viewModel = ProfileViewModel()
+    private let onNavigate: (CLLocationCoordinate2D)->Void
+    
     private static let countryCodes = Locale.Region.isoRegions
         .map(\.identifier)
         .filter { $0.count == 2 }
@@ -19,7 +23,7 @@ struct ProfileView: View {
                 == .orderedAscending
         }
     
-    init() {}
+    init(onNavigate: @escaping(CLLocationCoordinate2D)->Void) { self.onNavigate = onNavigate }
     
     var sectionPicker: some View {
         Section {
@@ -71,13 +75,58 @@ struct ProfileView: View {
         }
     }
     
+    var savedLocations: [SavedLocation] {
+        return session.appUser?.privateData.savedLocations ?? []
+    }
+    
+    var locationsList: some View {
+        Section ("My saved locations:") {
+            if self.savedLocations.isEmpty {
+                ContentUnavailableView {
+                    Label("No saved places", systemImage: "mappin.slash")
+                } description: {
+                    Text("""
+                    1. Go back to the map
+                    2. Turn on selection mode
+                    3. Tap Save to save a location
+                    """)
+                    .multilineTextAlignment(.leading)
+                }
+            } else {
+                ForEach(self.savedLocations) { location in
+                    UserLocationItem(
+                        location: location,
+                        onEdit: self.rename,
+                        onNavigate: { coord in
+                            viewModel.alertItem = AlertItem(
+                                title: "Proceed",
+                                message: "Would you like to use \(location.name) as the target location?",
+                                delegate: {
+                                    dismiss()
+                                    self.onNavigate(CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude))
+                                },
+                                cancelDelegate: {}
+                            )
+                        },
+                    )
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button {
+                            viewModel.deleteLocation(id: location.id, session: self.session, name: location.name)
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+        }
+    }
     
     var body: some View {
         Form {
             switch viewModel.pageStatus {
             case .profile:     profileForm
             case .reviews:     Text("Reviews")
-            case .locations:   Text("Places")
+            case .locations:   locationsList
             case .restaurants: Text("Lists")
             }
         }
@@ -108,6 +157,9 @@ struct ProfileView: View {
         }
         .resultAlert(alertItem: $viewModel.alertItem)
     }
-    
+
+    func rename(id: UUID, name: String) async -> Bool {
+        return await viewModel.renameLocation(id: id, newName: name, session: session)
+    }
 }
 
