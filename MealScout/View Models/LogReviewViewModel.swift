@@ -18,7 +18,7 @@ class LogReviewViewModel {
     var dishes: [DishEntry] = []
     var numDiners: Int = 1
     
-    var ratings: RatingScores = RatingScores(quality: 0, price: 0, portion: 0)
+    var ratings: RatingScores = RatingScores()
     var description: String = ""
     
     var hasDeal: Bool = false

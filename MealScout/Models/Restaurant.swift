@@ -20,7 +20,7 @@ struct Restaurant: Identifiable, Codable, Equatable {
     var latitude: Double
     var longitude: Double
     // Ratings section: displays as a
-    var totalRatings: RatingScores = RatingScores()
+    var totalRatings: RatingScores = RatingScores(quality: 0, price: 0, portion: 0)
     var numRatings: Int = 0
     
     var coordinate: CLLocationCoordinate2D {

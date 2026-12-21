@@ -141,7 +141,7 @@ struct LogReviewView: View {
             .disabled(viewModel.isBusy)
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: 10))
-            .frame(maxWidth: 400)
+            .frame(maxWidth: 200)
         }
         .onTapGesture {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -235,6 +235,7 @@ struct LogReviewView: View {
 
                     Text("%")
                 } else {
+                    Text("$")
                     TextField("", value: Binding<Double?>(
                         get: {
                             viewModel.usedDeal.dollarsOff == 0 ? nil : viewModel.usedDeal.dollarsOff
@@ -244,15 +245,13 @@ struct LogReviewView: View {
                         }
                     ), format: .number)
                     .keyboardType(.decimalPad)
-
-                    Text("$")
                 }
             }
             .textFieldStyle(.roundedBorder)
             .padding(.horizontal, 8)
             
             Text("Brief information: ").fontWeight(.semibold)
-            TextField("Time limits, minimum spends...", text: dealBinding.notes, axis: .vertical)
+            TextField("Redeem source & method, due date", text: dealBinding.notes, axis: .vertical)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .lineLimit(3...5)
                 .textFieldStyle(.roundedBorder)
