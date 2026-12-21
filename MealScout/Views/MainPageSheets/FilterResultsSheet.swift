@@ -22,26 +22,10 @@ struct FilterResultsSheet: View {
                 Form {
                     Section {
                         ForEach(filteredRestaurants) { restaurant in
-                            RestaurantCard( restaurant: restaurant, delegate: delegate )
+                            RestaurantCard(restaurant: restaurant, onOpen: delegate)
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-struct RestaurantCard: View {
-    let restaurant: Restaurant
-    let delegate: (_ selectedId: MapIdentifier) -> Void
-    var body: some View {
-        HStack {
-            Text(restaurant.name).font(.caption2)
-            Spacer()
-            Button {
-                delegate(restaurant.id)
-            } label: {
-                Image(systemName: "chevron.right")
             }
         }
     }

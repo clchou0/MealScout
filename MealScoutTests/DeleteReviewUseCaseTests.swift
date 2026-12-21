@@ -8,7 +8,7 @@ final class DeleteReviewUseCaseTests: XCTestCase {
         Review(authorID: author, isSample: sample, mealOccasion: .dinner,
                dishes: [], numDiners: 1, totalPrice: 10, ratings: RatingScores(),
                description: "Test review", restaurant: Restaurant(
-                id: MapIdentifier(rawValue: "I385AFE206B1B222B")!, name: "Test",
+                id: "I385AFE206B1B222B", name: "Test",
                 tags: [], latitude: 0, longitude: 0))
     }
 

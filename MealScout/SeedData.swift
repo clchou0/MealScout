@@ -20,11 +20,11 @@ struct SeedData {
         ]
         
         return try rows.map { row in
-            guard let id = MapIdentifier(rawValue: row.id) else {
+            guard MapIdentifier(rawValue: row.id) != nil else {
                 throw NSError(domain: "SampleData", code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid sample restaurant identifier." ])
             }
             
-            return Restaurant(id: id, name: row.name, tags: row.tags, latitude: row.lat, longitude: row.lng )
+            return Restaurant(id: row.id, name: row.name, tags: row.tags, latitude: row.lat, longitude: row.lng )
         }
     }
     
@@ -64,7 +64,7 @@ struct SeedData {
         let existingRestaurants = try await restaurantRepository.fetchAll()
         let existingReviews = try await reviewRepository.fetchAll()
 
-        let restaurantIDs = Set(existingRestaurants.map { $0.id.rawValue })
+        let restaurantIDs = Set(existingRestaurants.map { $0.id })
 
         let reviewIDs = Set(existingReviews.map { $0.id })
 
@@ -72,7 +72,7 @@ struct SeedData {
         var addedReviews = 0
 
         for restaurant in restaurants {
-            if !restaurantIDs.contains(restaurant.id.rawValue) {
+            if !restaurantIDs.contains(restaurant.id) {
                 try await restaurantRepository.save(restaurant)
                 addedRestaurants += 1
             }

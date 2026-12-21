@@ -7,6 +7,7 @@
 
 import Foundation
 import FirebaseAuth
+import FirebaseFirestore
 
 /// Logging reviews that 
 
@@ -58,7 +59,7 @@ class LogReviewUseCase {
         totalPrice: Double,
         ratings: RatingScores,
         description: String,
-        usedDeal: Deal,
+        usedDeal: Deal?,
         restaurantIdentifier: MapIdentifier,
         restaurantName: String,
         addedRestaurantTags: [CuisineTag],
@@ -72,15 +73,16 @@ class LogReviewUseCase {
         guard !dishes.contains(where: { !$0.isValid }) else { return .failure(.invalidDish) }
         guard totalPrice > 0 else { return .failure(.invalidPrice) }
         guard !description.isEmpty else { return .failure(.emptyReview) }
-        guard usedDeal.isValid else { return .failure(.invalidDeal) }
+        if let deal = usedDeal {
+            if !deal.isValid { return .failure(.invalidDeal) }
+        }
+        
+        let db = Firestore.firestore()
+        let batch = db.batch()
         
 
         do {
-            // find restaurant by id key, if not found would create one and get back to it
             var foundRestaurant = try await restaurantRepository.findOrCreateRestaurant(id: restaurantIdentifier, restaurantName: restaurantName, lat: lat, lng: lng)
-            // Unique tags to ensure nothing comes in multiple times
-            foundRestaurant.tags = Array(Set(foundRestaurant.tags + addedRestaurantTags))
-            
             let createdReview = Review(
                 authorID: authorID,
                 mealOccasion: mealOccasion,
@@ -92,7 +94,16 @@ class LogReviewUseCase {
                 usedDeal: usedDeal,
                 restaurant: foundRestaurant
             )
-            try await reviewRepository.save(createdReview, with: foundRestaurant)
+            
+            let restaurantRef = db.collection("restaurants").document(foundRestaurant.id)
+            let reviewRef = db.collection("reviews").document(createdReview.id.uuidString)
+            try batch.setData(from: createdReview, forDocument: reviewRef)
+            
+            foundRestaurant.numRatings += 1
+            foundRestaurant.tags = Array(Set(foundRestaurant.tags + addedRestaurantTags))
+            foundRestaurant.updateRatings(rating: ratings)
+            try batch.setData(from: foundRestaurant, forDocument: restaurantRef)
+            try await batch.commit()
             
             return .success(("Successfully logged review for \(createdReview.mealOccasion) at \(foundRestaurant.name)"))
         }

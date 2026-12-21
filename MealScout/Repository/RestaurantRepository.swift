@@ -38,7 +38,7 @@ final class FirebaseRestaurantRepository: RestaurantRepository {
         let data = try Firestore.Encoder().encode(restaurant)
         
         try await collection
-            .document(restaurant.id.rawValue)
+            .document(restaurant.id)
             .setData(data)
     }
     
@@ -64,7 +64,7 @@ final class FirebaseRestaurantRepository: RestaurantRepository {
         }
         
         let restaurant = Restaurant(
-            id: id,
+            id: id.rawValue,
             name: restaurantName,
             tags: [],
             latitude: lat,

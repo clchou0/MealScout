@@ -28,7 +28,7 @@ final class DummyReviewRepository: ReviewRepository {
     func delete(id: UUID) async throws {}
 
     func getReviewsForRestaurant(mapIdentifier: MapIdentifier) async throws -> [Review] {
-        return reviewsToReturn.filter { $0.restaurant.id == mapIdentifier }
+        return reviewsToReturn.filter { $0.restaurant.id == mapIdentifier.rawValue }
     }
 }
 
@@ -47,20 +47,20 @@ final class DummyRestaurantRepository: RestaurantRepository {
     }
 
     func delete(id: MapIdentifier) async throws {
-        if savedRestaurant?.id == id {
+        if savedRestaurant?.id == id.rawValue {
             savedRestaurant = nil
         }
-        if existingRestaurant?.id == id {
+        if existingRestaurant?.id == id.rawValue {
             existingRestaurant = nil
         }
     }
 
     func find(by id: MapIdentifier) async throws -> Restaurant? {
         if shouldFail { throw DummyRepositoryError() }
-        if let existing = existingRestaurant, existing.id == id {
+        if let existing = existingRestaurant, existing.id == id.rawValue {
             return existing
         }
-        if let saved = savedRestaurant, saved.id == id {
+        if let saved = savedRestaurant, saved.id == id.rawValue {
             return saved
         }
         return nil
@@ -72,7 +72,7 @@ final class DummyRestaurantRepository: RestaurantRepository {
             return existing
         }
         return Restaurant(
-            id: id,
+            id: id.rawValue,
             name: restaurantName,
             tags: [],
             latitude: lat,
@@ -81,10 +81,10 @@ final class DummyRestaurantRepository: RestaurantRepository {
     }
 
     func getTagsForRestaurant(id: MapIdentifier) async throws -> [CuisineTag] {
-        if let existing = existingRestaurant, existing.id == id {
+        if let existing = existingRestaurant, existing.id == id.rawValue {
             return existing.tags
         }
-        if let saved = savedRestaurant, saved.id == id {
+        if let saved = savedRestaurant, saved.id == id.rawValue {
             return saved.tags
         }
         return []
@@ -324,7 +324,7 @@ final class LogReviewUseCaseTests: XCTestCase {
 
     func test_execute_mergesTagsWithoutDuplicates() async {
         restaurantRepo.existingRestaurant = Restaurant(
-            id: mapID, name: "Bar Totti", tags: [.drinksFocused],
+            id: mapID.rawValue, name: "Bar Totti", tags: [.drinksFocused],
             latitude: -33.8664, longitude: 151.2073
         )
 
@@ -357,7 +357,7 @@ final class LogReviewUseCaseTests: XCTestCase {
 
     func test_retrieveTags_returnsTagsOfExistingRestaurant() async {
         restaurantRepo.existingRestaurant = Restaurant(
-            id: mapID, name: "Bar Totti", tags: [.drinksFocused],
+            id: mapID.rawValue, name: "Bar Totti", tags: [.drinksFocused],
             latitude: 0, longitude: 0
         )
 

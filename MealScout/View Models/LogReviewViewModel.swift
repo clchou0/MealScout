@@ -18,9 +18,10 @@ class LogReviewViewModel {
     var dishes: [DishEntry] = []
     var numDiners: Int = 1
     
-    var ratings: RatingScores = RatingScores()
+    var ratings: RatingScores = RatingScores(quality: 0, price: 0, portion: 0)
     var description: String = ""
     
+    var hasDeal: Bool = false
     var usedDeal: Deal = Deal()
     var totalPrice: Double = 0
     
@@ -60,7 +61,7 @@ class LogReviewViewModel {
             totalPrice: displayedTotalPrice,
             ratings: ratings,
             description: description,
-            usedDeal: usedDeal,
+            usedDeal: hasDeal ? usedDeal : nil,
             restaurantIdentifier: restaurantIdentifier,
             restaurantName: restaurantName,
             addedRestaurantTags: newRestaurantTags,

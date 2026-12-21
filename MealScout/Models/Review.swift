@@ -87,10 +87,10 @@ struct Review: Identifiable, Codable {
     
     let restaurant: Restaurant
     
-    init(id: UUID = UUID(), authorID: String = "", isSample: Bool = false, mealOccasion: MealOccasion, dishes: [DishEntry], numDiners: Int, totalPrice: Double, ratings: RatingScores, description: String, usedDeal: Deal? = nil, restaurant: Restaurant) {
+    init(id: UUID = UUID(), authorID: String = "", isSample: Bool = false, mealOccasion: MealOccasion, dishes: [DishEntry], numDiners: Int, totalPrice: Double, ratings: RatingScores, description: String, usedDeal: Deal?, restaurant: Restaurant) {
         self.id = id
         self.authorID = authorID
-        self.restaurantID = restaurant.id.rawValue
+        self.restaurantID = restaurant.id
         self.isSample = isSample
         self.mealOccasion = mealOccasion
         self.writtenDate = .now

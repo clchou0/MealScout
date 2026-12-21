@@ -47,14 +47,6 @@ struct LogReviewView: View {
                 }
                 
                 Section {
-                    dealSection
-                } header: {
-                    Text("Did you use a deal?")
-                        .font(serifFont)
-                        .foregroundStyle(.gray)
-                }
-                
-                Section {
                     if ($viewModel.dishes.isEmpty) {
                         Text("Please add your dishes using the plus button...")
                             .dimText()
@@ -73,6 +65,17 @@ struct LogReviewView: View {
                                 .backgroundStyle(.blue)
                         }
                     }
+                }
+                
+                
+                Section {
+                    if viewModel.hasDeal {
+                        dealSection
+                    }
+                } header: {
+                    Toggle("I used a deal: ", isOn: $viewModel.hasDeal)
+                        .font(serifFont)
+                        .foregroundStyle(.gray)
                 }
                 
                 Section {

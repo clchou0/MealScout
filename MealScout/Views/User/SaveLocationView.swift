@@ -15,6 +15,8 @@ struct SaveLocationView: View {
     let onCollapse: ()->Void
     @State var errorText: String = ""
     @State var isSaving = false
+    @State var alertItem: AlertItem? = nil
+    @FocusState var nameFocused: Bool
     
     init(coordinate: CLLocationCoordinate2D, onCollapse: @escaping () -> Void) {
         self.coordinate = coordinate
@@ -28,6 +30,8 @@ struct SaveLocationView: View {
                 .multilineTextAlignment(.center)
 
             TextField("Name (e.g. Work)", text: $name)
+                .focused($nameFocused)
+                .onSubmit { Task { await save() } }
                 .textFieldStyle(.roundedBorder)
 
             Text(errorText).font(.footnote).foregroundStyle(.red)
@@ -38,8 +42,6 @@ struct SaveLocationView: View {
                 Divider()
                 Button {
                     Task {
-                        isSaving = true
-                        defer { isSaving = false }
                         await save()
                     }
                 } label: {
@@ -56,6 +58,10 @@ struct SaveLocationView: View {
     }
     
     private func save() async {
+        nameFocused = false
+        isSaving = true
+        defer { isSaving = false }
+        
         guard var data = session.appUser?.privateData else { return }
         let name = self.name.trimmingCharacters(in: .whitespacesAndNewlines)
         
@@ -64,10 +70,28 @@ struct SaveLocationView: View {
             return
         }
         guard !data.savedLocations.contains(where: { $0.name == name }) else {
-            self.errorText = "A location with \(name) already exists. Please choose a different name."
+            self.alertItem = AlertItem(
+                title: "Confirm",
+                message: "Do you want to replace the location \(name)?",
+                delegate: { Task { await replaceLocation() } },
+                cancelDelegate: {}
+            )
             return
         }
         
+        data.savedLocations.append(SavedLocation(name: name, latitude: coordinate.latitude, longitude: coordinate.longitude))
+        do {
+            try await session.updateUserData(data)
+            onCollapse()
+        } catch {
+            self.errorText = error.localizedDescription
+        }
+    }
+    private func replaceLocation() async {
+        guard var data = session.appUser?.privateData else { return }
+        guard let index = data.savedLocations.firstIndex(where: { $0.name == name }) else { return }
+        data.savedLocations[index].latitude = coordinate.latitude
+        data.savedLocations[index].longitude = coordinate.longitude
         data.savedLocations.append(SavedLocation(name: name, latitude: coordinate.latitude, longitude: coordinate.longitude))
         do {
             try await session.updateUserData(data)

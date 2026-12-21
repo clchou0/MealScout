@@ -165,7 +165,7 @@ struct MapView: View {
                 UserAnnotation()
                 
                 ForEach(viewModel.filteredRestaurants) { restaurant in
-                    if let item = mapItems[restaurant.id.rawValue] {
+                    if let item = mapItems[restaurant.id] {
                         Annotation(restaurant.name, coordinate: item.location.coordinate, anchor: .bottom) {
                             RestaurantPin()
                                 .onTapGesture {
@@ -204,7 +204,7 @@ struct MapView: View {
             }
             .task(id: viewModel.filteredRestaurants) {
                 for restaurant in viewModel.filteredRestaurants {
-                    let idString = restaurant.id.rawValue
+                    let idString = restaurant.id
                     if let mapItem = await FetchMapItem.getByString(from: idString) {
                         mapItems[idString] = mapItem
                     }

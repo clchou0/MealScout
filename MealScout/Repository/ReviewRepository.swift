@@ -50,7 +50,7 @@ final class FirebaseReviewRepository: ReviewRepository {
           merge: true
         )
         batch.setData(try Firestore.Encoder().encode(restaurant),
-          forDocument: db.collection("restaurants").document(restaurant.id.rawValue)
+          forDocument: db.collection("restaurants").document(restaurant.id)
         )
         
         try await batch.commit()
