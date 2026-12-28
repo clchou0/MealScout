@@ -20,7 +20,7 @@ struct SeedData {
         ]
         
         return try rows.map { row in
-            guard MapIdentifier(rawValue: row.id) != nil else {
+            guard MKMapItem.Identifier(rawValue: row.id) != nil else {
                 throw NSError(domain: "SampleData", code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid sample restaurant identifier." ])
             }
             
@@ -39,7 +39,6 @@ struct SeedData {
             return Review(
                 id: id,
                 authorID: "sample-data",
-                isSample: true,
                 mealOccasion: row.mealOccasion,
                 dishes: row.dishes,
                 numDiners: row.numDiners,

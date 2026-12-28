@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import MapKit
+import CoreLocation
 
 /// Fetches necessary details for a restaurant
 
@@ -19,20 +21,36 @@ class FetchRestaurantDetailsUseCase {
         self.restaurantRepository = restaurantRepository
     }
     
-    func fetchReviewsFromRestaurant(mapIdentifier: MapIdentifier) async -> [Review] {
+    func fetchReviewsFromRestaurant(restaurantID: String) async -> [Review] {
         do {
-            return try await reviewRepository.getReviewsForRestaurant(mapIdentifier: mapIdentifier)
+            return try await reviewRepository.getReviewsForRestaurant(restaurantID: restaurantID)
         } catch {
             print("\(error.localizedDescription)")
         }
         return []
     }
     
-    func fetchTagsFromRestaurant(mapIdentifier: MapIdentifier) async -> [CuisineTag] {
+    func fetchTagsFromRestaurant(restaurantID: String) async -> [CuisineTag] {
         do {
-            return try await restaurantRepository.getTagsForRestaurant(id: mapIdentifier)
+            return try await restaurantRepository.getTagsForRestaurant(id: restaurantID)
         }
         catch { print("\(error.localizedDescription)") }
         return []
+    }
+    
+    func fetchRestaurant(id: String) async -> Restaurant? {
+        if let r = try? await restaurantRepository.find(by: id) {
+            return r
+        }
+        guard let item = await FetchMapItem.getByString(from: id) else { return nil }
+        let coordinate = item.location.coordinate
+        
+        return Restaurant(
+            id: id,
+            name: item.name ?? "Unknown",
+            tags: [],
+            latitude: coordinate.latitude,
+            longitude: coordinate.longitude
+        )
     }
 }

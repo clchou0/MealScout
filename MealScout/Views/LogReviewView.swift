@@ -15,7 +15,7 @@ struct LogReviewView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var percentageDiscount = true
     
-    init(restaurantIdentifier: MapIdentifier, restaurantName: String, lat: Double, lng: Double) {
+    init(restaurantIdentifier: String, restaurantName: String, lat: Double, lng: Double) {
         self.viewModel = LogReviewViewModel(
             restaurantIdentifier: restaurantIdentifier,
             restaurantName: restaurantName,
@@ -324,5 +324,5 @@ struct DishRow: View {
 }
 
 #Preview {
-    LogReviewView(restaurantIdentifier: MKMapItem.Identifier(rawValue: "I7C6B3D9E2F1A4A0B")!, restaurantName: "Kaijiken", lat: -33.8664317, lng: 151.2073092)
+    LogReviewView(restaurantIdentifier: "I7C6B3D9E2F1A4A0B", restaurantName: "Kaijiken", lat: -33.8664317, lng: 151.2073092)
 }

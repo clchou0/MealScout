@@ -77,11 +77,6 @@ struct LoginView: View {
         .onAppear {
             viewModel.resetArgs()
         }
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }.disabled(viewModel.isBusy)
-            }
-        }
         .interactiveDismissDisabled(viewModel.isBusy)
         .onChange(of: viewModel.createAccount) { _, _ in
             viewModel.resetArgs()

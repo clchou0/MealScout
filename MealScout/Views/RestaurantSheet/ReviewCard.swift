@@ -49,32 +49,11 @@ struct ReviewCard: View {
                 
             HStack {
                 Spacer()
-                VStack(spacing: 2) {
-                    Text("Quality")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Text(String(format: "%.1f★", review.ratings.quality))
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                }
+                ratingItem(title: "Quality", val: review.ratings.quality)
                 Spacer()
-                VStack(spacing: 2) {
-                    Text("Price")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Text(String(format: "%.1f★", review.ratings.price))
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                }
+                ratingItem(title: "Price", val: review.ratings.price)
                 Spacer()
-                VStack(spacing: 2) {
-                    Text("Portion")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Text(String(format: "%.1f★", review.ratings.portion))
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                }
+                ratingItem(title: "Portion", val: review.ratings.portion)
                 Spacer()
             }
         }
@@ -98,6 +77,17 @@ struct ReviewCard: View {
             }
         }
         return date.formatted(.dateTime.day().month(.abbreviated).year())
+    }
+    
+    func ratingItem(title: String, val: Double) -> some View {
+        return VStack(spacing: 2) {
+            Text(title)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            Text(String(format: "%.1f★", val))
+                .font(.subheadline)
+                .fontWeight(.semibold)
+        }
     }
 }
 

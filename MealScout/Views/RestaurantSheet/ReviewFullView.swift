@@ -19,7 +19,7 @@ struct ReviewFullView: View {
 
     private var canDelete: Bool {
         guard let uid = session.user?.uid else { return false }
-        return !review.isSample && review.authorID == uid
+        return review.authorID == uid
     }
 
     var discountStr: String {

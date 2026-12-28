@@ -41,18 +41,18 @@ class RestaurantSheetViewModel {
     }
     
     func loadTags() async {
-        if let identifier = mapItem.identifier {
-            self.cuisineTags = await useCase.fetchTagsFromRestaurant(mapIdentifier: identifier).sorted{ $0.labelName < $1.labelName }
+        if let identifier = mapItem.identifier?.rawValue {
+            self.cuisineTags = await useCase.fetchTagsFromRestaurant(restaurantID: identifier).sorted{ $0.labelName < $1.labelName }
         } else {
             self.cuisineTags = []
         }
     }
     
     func loadReviews() async {
-        guard let identifier = mapItem.identifier else {
+        guard let identifier = mapItem.identifier?.rawValue else {
             self.reviews = []
             return
         }
-        self.reviews = await useCase.fetchReviewsFromRestaurant(mapIdentifier: identifier)
+        self.reviews = await useCase.fetchReviewsFromRestaurant(restaurantID: identifier)
     }
 }

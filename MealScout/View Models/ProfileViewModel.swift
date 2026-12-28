@@ -87,4 +87,27 @@ class ProfileViewModel {
         }
         return true
     }
+    
+    func renameList(id: UUID, newName: String, session: AccountSession) async -> Bool {
+        guard var data = session.appUser?.privateData else { return false }
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else {
+            alertItem = AlertItem(title: "Error", message: "Please enter a valid name")
+            return false
+        }
+        guard !data.restaurantLists.contains(where: { $0.name == name && $0.id != id }) else {
+            alertItem = AlertItem(title: "Error", message: "You already have a list called \(name)")
+            return false
+        }
+        
+        guard let i = data.restaurantLists.firstIndex(where: { $0.id == id }) else { return false }
+        data.restaurantLists[i].name = name
+        do {
+            try await session.updateUserData(data)
+        } catch {
+            alertItem = AlertItem(title: "Error", message: error.localizedDescription)
+            return false
+        }
+        return true
+    }
 }

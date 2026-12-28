@@ -15,9 +15,10 @@ struct SavedLocation: Codable, Identifiable {
     var longitude: Double
 }
 
-struct RestaurantList: Codable {
+struct RestaurantList: Identifiable, Codable {
+    let id: UUID
     var name: String
-    var restaurants: [MapIdentifier]
+    var restaurants: [String]
 }
 
 struct AppUser: Identifiable {

@@ -60,7 +60,7 @@ class LogReviewUseCase {
         ratings: RatingScores,
         description: String,
         usedDeal: Deal?,
-        restaurantIdentifier: MapIdentifier,
+        restaurantIdentifier: String,
         restaurantName: String,
         addedRestaurantTags: [CuisineTag],
         lat: Double,
@@ -112,9 +112,9 @@ class LogReviewUseCase {
         }
     }
     
-    func retrieveTagsForRestaurant(mapIdentifier: MapIdentifier) async -> [CuisineTag] {
+    func retrieveTagsForRestaurant(restaurantID: String) async -> [CuisineTag] {
         do {
-            guard let restaurant = try await restaurantRepository.find(by: mapIdentifier) else { return [] }
+            guard let restaurant = try await restaurantRepository.find(by: restaurantID) else { return [] }
             return restaurant.tags
         } catch { return [] }
     }

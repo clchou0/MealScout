@@ -43,7 +43,7 @@ struct RestaurantSheet: View {
             }
             .navigationDestination(for: MKMapItem.self) { item in
                 if let name = item.name,
-                    let identifier = item.identifier
+                    let identifier = item.identifier?.rawValue
                 {
                     LogReviewView(
                         restaurantIdentifier: identifier,

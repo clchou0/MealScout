@@ -5,9 +5,9 @@ internal import MapKit
 @MainActor
 final class DeleteReviewUseCaseTests: XCTestCase {
     private func review(author: String = "owner", sample: Bool = false) -> Review {
-        Review(authorID: author, isSample: sample, mealOccasion: .dinner,
+        Review(authorID: author, mealOccasion: .dinner,
                dishes: [], numDiners: 1, totalPrice: 10, ratings: RatingScores(),
-               description: "Test review", restaurant: Restaurant(
+               description: "Test review", usedDeal: nil, restaurant: Restaurant(
                 id: "I385AFE206B1B222B", name: "Test",
                 tags: [], latitude: 0, longitude: 0))
     }
@@ -67,5 +67,5 @@ private final class ReviewRepositorySpy: ReviewRepository {
         if shouldFail { throw Failure.unavailable }
         deletedIDs.append(id)
     }
-    func getReviewsForRestaurant(mapIdentifier: MapIdentifier) async throws -> [Review] { [] }
+    func getReviewsForRestaurant(restaurantID: String) async throws -> [Review] { [] }
 }

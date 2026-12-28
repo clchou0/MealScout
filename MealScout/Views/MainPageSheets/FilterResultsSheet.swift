@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct FilterResultsSheet: View {
-    var delegate: (_ selectedId: MapIdentifier) -> Void
+    var delegate: (_ selectedId: String) -> Void
     var filteredRestaurants: [Restaurant]
     var body: some View {
         Group {

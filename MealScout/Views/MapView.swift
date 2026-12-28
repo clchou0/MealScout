@@ -103,6 +103,7 @@ struct MapView: View {
                 Task {
                     await viewModel.checkForSharedPlace()
                     await viewModel.loadFirebaseData()
+                    await viewModel.reloadFilteredRestaurants()
                 }
                 locationManager.requestPermissionAccess(
                     onAuthorize: {

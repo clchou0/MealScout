@@ -7,7 +7,7 @@
 
 // File: CoreDataReviewRepository.swift
 import FirebaseFirestore
-import MapKit
+import Foundation
 
 // @MainActor
 protocol ReviewRepository {
@@ -16,7 +16,7 @@ protocol ReviewRepository {
     /// Saves the review and its restaurant together: either both are written or neither is
     func save(_ review: Review, with restaurant: Restaurant) async throws
     func delete(id: UUID) async throws
-    func getReviewsForRestaurant(mapIdentifier: MapIdentifier) async throws -> [Review]
+    func getReviewsForRestaurant(restaurantID: String) async throws -> [Review]
 }
 
 // @MainActor
@@ -62,9 +62,9 @@ final class FirebaseReviewRepository: ReviewRepository {
             .delete()
     }
     
-    func getReviewsForRestaurant(mapIdentifier: MapIdentifier) async throws -> [Review] {
+    func getReviewsForRestaurant(restaurantID: String) async throws -> [Review] {
         let snapshot = try await collectionRef
-            .whereField("restaurantID", isEqualTo: mapIdentifier.rawValue)
+            .whereField("restaurantID", isEqualTo: restaurantID)
             .getDocuments(source: .server)
         
         return try snapshot.documents.compactMap { doc in

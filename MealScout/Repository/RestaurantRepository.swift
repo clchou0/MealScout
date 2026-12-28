@@ -6,18 +6,17 @@
 //
 
 import Foundation
-import MapKit
 import FirebaseAuth
 import FirebaseFirestore
 // @MainActor
 protocol RestaurantRepository {
     func fetchAll() async throws -> [Restaurant]
     func save(_ restaurant: Restaurant) async throws
-    func delete(id: MapIdentifier) async throws
-    func find(by id: MapIdentifier) async throws -> Restaurant?
+    func delete(id: String) async throws
+    func find(by id: String) async throws -> Restaurant?
     
-    func findOrCreateRestaurant(id: MapIdentifier, restaurantName: String, lat: Double, lng: Double) async throws -> Restaurant
-    func getTagsForRestaurant(id: MapIdentifier) async throws -> [CuisineTag]
+    func findOrCreateRestaurant(id: String, restaurantName: String, lat: Double, lng: Double) async throws -> Restaurant
+    func getTagsForRestaurant(id: String) async throws -> [CuisineTag]
 }
 
 // @MainActor
@@ -42,13 +41,13 @@ final class FirebaseRestaurantRepository: RestaurantRepository {
             .setData(data)
     }
     
-    func delete(id: MapIdentifier) async throws {
-        try await collection.document(id.rawValue).delete()
+    func delete(id: String) async throws {
+        try await collection.document(id).delete()
     }
     
-    func find(by id: MapIdentifier) async throws -> Restaurant? {
+    func find(by id: String) async throws -> Restaurant? {
         let snapshot = try await collection
-            .document(id.rawValue)
+            .document(id)
             .getDocument(source: .server)
         
         guard snapshot.exists else {
@@ -58,13 +57,13 @@ final class FirebaseRestaurantRepository: RestaurantRepository {
         return try snapshot.data(as: Restaurant.self)
     }
     
-    func findOrCreateRestaurant(id: MapIdentifier, restaurantName: String, lat: Double, lng: Double) async throws -> Restaurant {
+    func findOrCreateRestaurant(id: String, restaurantName: String, lat: Double, lng: Double) async throws -> Restaurant {
         if let existing = try await find(by: id) {
             return existing
         }
         
         let restaurant = Restaurant(
-            id: id.rawValue,
+            id: id,
             name: restaurantName,
             tags: [],
             latitude: lat,
@@ -77,7 +76,7 @@ final class FirebaseRestaurantRepository: RestaurantRepository {
     }
     
     func getTagsForRestaurant(
-        id: MapIdentifier
+        id: String
     ) async throws -> [CuisineTag] {
         guard let restaurant = try await find(by: id) else {
             return []

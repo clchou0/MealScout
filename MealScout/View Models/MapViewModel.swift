@@ -75,9 +75,9 @@ class MapViewModel {
         }
     }
     
-    func goToRestaurant(id: MapIdentifier) {
+    func goToRestaurant(id: String) {
         Task {
-            if let restaurantItem = await FetchMapItem.getByString(from: id.rawValue) {
+            if let restaurantItem = await FetchMapItem.getByString(from: id) {
                 mapItem = restaurantItem
                 presentResultsSheet = false
             }

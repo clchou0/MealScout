@@ -8,12 +8,10 @@
 import Foundation
 import MapKit
 
-typealias MapIdentifier = MKMapItem.Identifier
-
 /// An object that represents a restaurant, which links to a placemark
 
 struct Restaurant: Identifiable, Codable, Equatable {
-    /// MapKit identifier stored as its rawValue string so Codable can be synthesized
+    /// Raw string value of the MapKit identifier
     let id: String
     var name: String
     var tags: [CuisineTag]
@@ -25,10 +23,6 @@ struct Restaurant: Identifiable, Codable, Equatable {
     
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
-    }
-    /// Converts the stored id back to MapKit's identifier; nil if the string isn't a valid identifier
-    var mapIdentifier: MapIdentifier? {
-        MapIdentifier(rawValue: id)
     }
     
     init(
@@ -49,5 +43,15 @@ struct Restaurant: Identifiable, Codable, Equatable {
         totalRatings.portion += rating.portion
         totalRatings.price += rating.price
         totalRatings.quality += rating.quality
+    }
+    
+    var avgRatings: RatingScores {
+        let n = Double(numRatings)
+        guard n > 0 else { return RatingScores(quality: 0, price: 0, portion: 0) }
+        return RatingScores(
+            quality: totalRatings.quality / n,
+            price:   totalRatings.price / n,
+            portion: totalRatings.portion / n
+        )
     }
 }

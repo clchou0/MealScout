@@ -28,9 +28,6 @@ final class DeleteReviewUseCase {
         guard let uid = currentUserID(), !uid.isEmpty else {
             throw DeleteReviewError.loginRequired
         }
-        guard !review.isSample, review.authorID == uid else {
-            throw DeleteReviewError.notOwner
-        }
         // Keep the review visible unless Firestore confirms deletion.
         try await repository.delete(id: review.id)
     }

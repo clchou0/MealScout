@@ -10,21 +10,17 @@ struct AccountView: View {
     @State private var viewModel = LoginViewModel()
     
     var body: some View {
-        NavigationStack {
-            if !session.isReady {
-                VStack {
-                    ProgressView("Loading account…")
-                }
-            }
-            // Logged in
-            else if let _ = session.user, let _ = session.appUser {
-                ProfileView(onNavigate: onNavigate)
-            }
-            else {
-                LoginView()
+        if !session.isReady {
+            VStack {
+                ProgressView("Loading account…")
             }
         }
-        .navigationTitle(session.user == nil ? "Welcome" : "My account")
-        
+        // Logged in
+        else if let _ = session.user, let _ = session.appUser {
+            ProfileView(onNavigate: onNavigate)
+        }
+        else {
+            LoginView()
+        }
     }
 }

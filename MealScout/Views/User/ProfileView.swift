@@ -13,6 +13,7 @@ struct ProfileView: View {
     @Environment(\.dismiss) var dismiss
     @State private var viewModel = ProfileViewModel()
     private let onNavigate: (CLLocationCoordinate2D)->Void
+    @State private var addingList: Bool = false
     
     private static let countryCodes = Locale.Region.isoRegions
         .map(\.identifier)
@@ -121,7 +122,20 @@ struct ProfileView: View {
         }
     }
     
+    var greeting: String {
+        let name = session.appUser?.profile.displayName ?? ""
+        return "Hello, \(name)"
+    }
+
     var body: some View {
+        NavigationStack {
+            profileContent
+                .navigationTitle(greeting)
+                .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    var profileContent: some View {
         Form {
             switch viewModel.pageStatus {
             case .profile:     profileForm
@@ -160,6 +174,30 @@ struct ProfileView: View {
 
     func rename(id: UUID, name: String) async -> Bool {
         return await viewModel.renameLocation(id: id, newName: name, session: session)
+    }
+    
+    var restaurantList: some View {
+        VStack {
+            if let lists = session.appUser?.privateData.restaurantLists {
+                ForEach(lists) { list in
+                    Text(list.name)
+                }
+            }
+            
+            if !addingList {
+                Button {
+                    addingList = true
+                } label: {
+                    HStack {
+                        Image(systemName: "plus")
+                        Text("Add List")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            } else {
+                
+            }
+        }
     }
 }
 

@@ -9,7 +9,7 @@ import Foundation
 
 @Observable
 class LogReviewViewModel {
-    let restaurantIdentifier: MapIdentifier
+    let restaurantIdentifier: String
     let restaurantName: String
     let lat: Double
     let lng: Double
@@ -39,14 +39,14 @@ class LogReviewViewModel {
     let useCase: LogReviewUseCase = LogReviewUseCase()
     var isBusy = false
     
-    init(restaurantIdentifier: MapIdentifier, restaurantName: String, lat: Double, lng: Double) {
+    init(restaurantIdentifier: String, restaurantName: String, lat: Double, lng: Double) {
         self.restaurantIdentifier = restaurantIdentifier
         self.restaurantName = restaurantName
         self.lat = lat
         self.lng = lng
         
         Task {
-            self.originalTags = await useCase.retrieveTagsForRestaurant(mapIdentifier: restaurantIdentifier)
+            self.originalTags = await useCase.retrieveTagsForRestaurant(restaurantID: restaurantIdentifier)
         }
     }
     

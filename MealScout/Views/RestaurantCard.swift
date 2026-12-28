@@ -9,21 +9,44 @@ import SwiftUI
 
 struct RestaurantCard: View {
     let restaurant: Restaurant
-    let onOpen: (_ selectedId: MapIdentifier) -> Void
+    let onOpen: (_ selectedId: String) -> Void
     var onRemove: (() -> Void)? = nil
     
     var body: some View {
         HStack {
-            Text(restaurant.name).font(.caption2)
+            VStack {
+                Text(restaurant.name).font(.system(size: 18, design: .serif))
+                    .padding(10)
+                
+                Spacer()
+                
+                Grid(horizontalSpacing: 16, verticalSpacing: 12) {
+                    GridRow {
+                        ratingItem(title: "Quality", val: restaurant.avgRatings.quality).gridColumnAlignment(.leading)
+                        ratingItem(title: "Price", val: restaurant.avgRatings.price).gridColumnAlignment(.leading)
+                    }
+                    
+                    GridRow {
+                        ratingItem(title: "Portion", val: restaurant.avgRatings.portion)
+                        Text("\(restaurant.numRatings) reviews").font(.system(size: 15))
+                    }
+                }
+            }
             
             Spacer()
             Button {
-                if let mapID = restaurant.mapIdentifier {
-                    onOpen(mapID)
-                }
+                onOpen(restaurant.id)
             } label: {
                 Image(systemName: "chevron.right")
             }
+        }
+    }
+    
+    func ratingItem(title: String, val: Double) -> some View {
+        let starStr = String(format: "%.1f ★", val)
+        return HStack {
+            Text("\(title): ").font(.system(size: 15)).dimText()
+            Text(starStr).font(.system(size: 15))
         }
     }
 }

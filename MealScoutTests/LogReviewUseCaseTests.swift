@@ -27,8 +27,8 @@ final class DummyReviewRepository: ReviewRepository {
 
     func delete(id: UUID) async throws {}
 
-    func getReviewsForRestaurant(mapIdentifier: MapIdentifier) async throws -> [Review] {
-        return reviewsToReturn.filter { $0.restaurant.id == mapIdentifier.rawValue }
+    func getReviewsForRestaurant(restaurantID: String) async throws -> [Review] {
+        return reviewsToReturn.filter { $0.restaurant.id == restaurantID }
     }
 }
 
@@ -46,33 +46,33 @@ final class DummyRestaurantRepository: RestaurantRepository {
         self.savedRestaurant = restaurant
     }
 
-    func delete(id: MapIdentifier) async throws {
-        if savedRestaurant?.id == id.rawValue {
+    func delete(id: String) async throws {
+        if savedRestaurant?.id == id {
             savedRestaurant = nil
         }
-        if existingRestaurant?.id == id.rawValue {
+        if existingRestaurant?.id == id {
             existingRestaurant = nil
         }
     }
 
-    func find(by id: MapIdentifier) async throws -> Restaurant? {
+    func find(by id: String) async throws -> Restaurant? {
         if shouldFail { throw DummyRepositoryError() }
-        if let existing = existingRestaurant, existing.id == id.rawValue {
+        if let existing = existingRestaurant, existing.id == id {
             return existing
         }
-        if let saved = savedRestaurant, saved.id == id.rawValue {
+        if let saved = savedRestaurant, saved.id == id {
             return saved
         }
         return nil
     }
 
-    func findOrCreateRestaurant(id: MapIdentifier, restaurantName: String, lat: Double, lng: Double) async throws -> Restaurant {
+    func findOrCreateRestaurant(id: String, restaurantName: String, lat: Double, lng: Double) async throws -> Restaurant {
         if shouldFail { throw DummyRepositoryError() }
         if let existing = existingRestaurant {
             return existing
         }
         return Restaurant(
-            id: id.rawValue,
+            id: id,
             name: restaurantName,
             tags: [],
             latitude: lat,
@@ -80,11 +80,11 @@ final class DummyRestaurantRepository: RestaurantRepository {
         )
     }
 
-    func getTagsForRestaurant(id: MapIdentifier) async throws -> [CuisineTag] {
-        if let existing = existingRestaurant, existing.id == id.rawValue {
+    func getTagsForRestaurant(id: String) async throws -> [CuisineTag] {
+        if let existing = existingRestaurant, existing.id == id {
             return existing.tags
         }
-        if let saved = savedRestaurant, saved.id == id.rawValue {
+        if let saved = savedRestaurant, saved.id == id {
             return saved.tags
         }
         return []
@@ -97,7 +97,7 @@ final class LogReviewUseCaseTests: XCTestCase {
     private var reviewRepo: DummyReviewRepository!
     private var restaurantRepo: DummyRestaurantRepository!
     private var sut: LogReviewUseCase!
-    private let mapID = MapIdentifier(rawValue: "I385AFE206B1B222B")!
+    private let mapID = "I385AFE206B1B222B"
 
     override func setUp() async throws {
         try await super.setUp()
@@ -120,11 +120,6 @@ final class LogReviewUseCaseTests: XCTestCase {
     }
     
     func test_execute_success() async {
-        guard let mapID = MapIdentifier(rawValue: "I385AFE206B1B222B") else {
-            XCTFail("Failed to create MapIdentifier")
-            return
-        }
-
         let result = await sut.execute(
             mealOccasion: .dinner,
             dishes: [DishEntry(dishName: "Carbonara", price: 20.0, quantity: 1)],
@@ -151,11 +146,6 @@ final class LogReviewUseCaseTests: XCTestCase {
     }
     
     func test_execute_failsWhenDishesEmpty() async {
-        guard let mapID = MapIdentifier(rawValue: "I385AFE206B1B222B") else {
-            XCTFail("Failed to create MapIdentifier")
-            return
-        }
-
         let result = await sut.execute(
             mealOccasion: .dinner,
             dishes: [], // Empty dishes to trigger validation guard
@@ -317,14 +307,14 @@ final class LogReviewUseCaseTests: XCTestCase {
 
         XCTAssertNoThrow(try result.get())
         XCTAssertEqual(reviewRepo.savedReview?.authorID, "test-user")
-        XCTAssertEqual(reviewRepo.savedReview?.restaurantID, mapID.rawValue)
+        XCTAssertEqual(reviewRepo.savedReview?.restaurantID, mapID)
         XCTAssertEqual(reviewRepo.savedReview?.dishes.first?.dishName, "Carbonara")
         XCTAssertEqual(reviewRepo.savedRestaurant?.name, "Bar Totti")
     }
 
     func test_execute_mergesTagsWithoutDuplicates() async {
         restaurantRepo.existingRestaurant = Restaurant(
-            id: mapID.rawValue, name: "Bar Totti", tags: [.drinksFocused],
+            id: mapID, name: "Bar Totti", tags: [.drinksFocused],
             latitude: -33.8664, longitude: 151.2073
         )
 
@@ -357,17 +347,17 @@ final class LogReviewUseCaseTests: XCTestCase {
 
     func test_retrieveTags_returnsTagsOfExistingRestaurant() async {
         restaurantRepo.existingRestaurant = Restaurant(
-            id: mapID.rawValue, name: "Bar Totti", tags: [.drinksFocused],
+            id: mapID, name: "Bar Totti", tags: [.drinksFocused],
             latitude: 0, longitude: 0
         )
 
-        let tags = await sut.retrieveTagsForRestaurant(mapIdentifier: mapID)
+        let tags = await sut.retrieveTagsForRestaurant(restaurantID: mapID)
 
         XCTAssertEqual(tags, [.drinksFocused])
     }
 
     func test_retrieveTags_returnsEmptyWhenRestaurantNotFound() async {
-        let tags = await sut.retrieveTagsForRestaurant(mapIdentifier: mapID)
+        let tags = await sut.retrieveTagsForRestaurant(restaurantID: mapID)
 
         XCTAssertTrue(tags.isEmpty)
     }
@@ -375,7 +365,7 @@ final class LogReviewUseCaseTests: XCTestCase {
     func test_retrieveTags_returnsEmptyWhenDatabaseFails() async {
         restaurantRepo.shouldFail = true
 
-        let tags = await sut.retrieveTagsForRestaurant(mapIdentifier: mapID)
+        let tags = await sut.retrieveTagsForRestaurant(restaurantID: mapID)
 
         XCTAssertTrue(tags.isEmpty)
     }
