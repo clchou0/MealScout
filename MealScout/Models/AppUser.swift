@@ -18,7 +18,7 @@ struct SavedLocation: Codable, Identifiable {
 struct RestaurantList: Identifiable, Codable {
     let id: UUID
     var name: String
-    var restaurants: [String]
+    var restaurants: [String] = []
 }
 
 struct AppUser: Identifiable {

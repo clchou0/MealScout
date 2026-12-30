@@ -29,6 +29,9 @@ class ProfileViewModel {
     
     var pendingName: String = ""
     var pendingCountry: String? = nil
+    
+    var addingList = false
+    var listName = ""
  
     init() {
         
@@ -46,7 +49,7 @@ class ProfileViewModel {
         }
     }
     
-    func deleteLocation(id: UUID, session: AccountSession, name: String)  {
+    func removeLocation(id: UUID, session: AccountSession, name: String)  {
         alertItem = AlertItem(
             title: "Delete",
             message: "You will delete the location named \(name)",
@@ -108,6 +111,48 @@ class ProfileViewModel {
             alertItem = AlertItem(title: "Error", message: error.localizedDescription)
             return false
         }
+        return true
+    }
+    
+    func removeList(id: UUID, session: AccountSession, name: String) {
+        alertItem = AlertItem(
+            title: "Delete",
+            message: "You will delete the list named \(name)",
+            delegate: {
+                Task {
+                    guard var data = session.appUser?.privateData else { return }
+                    data.restaurantLists.removeAll(where: { $0.id == id })
+                    do {
+                        try await session.updateUserData(data)
+                    } catch {
+                        self.alertItem = AlertItem(title: "Error", message: error.localizedDescription)
+                    }
+                }
+            }
+        )
+    }
+    func addList(session: AccountSession) async -> Bool {
+        guard var data = session.appUser?.privateData else { return false }
+        let name = listName.trimmingCharacters(in: .whitespacesAndNewlines)
+        print("List Name: \(name)")
+        guard !name.isEmpty else {
+            alertItem = AlertItem(title: "Error", message: "Please enter a valid name")
+            return false
+        }
+        guard !data.restaurantLists.contains(where: { $0.name == name }) else {
+            alertItem = AlertItem(title: "Error", message: "You already have a list called \(name)")
+            return false
+        }
+        data.restaurantLists.append(RestaurantList(id: UUID(), name: name))
+        
+        do {
+            try await session.updateUserData(data)
+        } catch {
+            alertItem = AlertItem(title: "Error", message: error.localizedDescription)
+        }
+        
+        addingList = false
+        listName = ""
         return true
     }
 }

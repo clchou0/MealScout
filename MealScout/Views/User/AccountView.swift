@@ -7,6 +7,7 @@ struct AccountView: View {
     @Environment(\.dismiss) private var dismiss
     
     let onNavigate: (CLLocationCoordinate2D) -> Void
+    let onOpen: (_ selectedId: String) -> Void
     @State private var viewModel = LoginViewModel()
     
     var body: some View {
@@ -17,7 +18,7 @@ struct AccountView: View {
         }
         // Logged in
         else if let _ = session.user, let _ = session.appUser {
-            ProfileView(onNavigate: onNavigate)
+            ProfileView(onNavigate: onNavigate, onOpen: onOpen)
         }
         else {
             LoginView()

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct FilterResultsSheet: View {
-    var delegate: (_ selectedId: String) -> Void
+    var onOpen: (_ selectedId: String) -> Void
     var filteredRestaurants: [Restaurant]
     var body: some View {
         Group {
@@ -22,7 +22,7 @@ struct FilterResultsSheet: View {
                 Form {
                     Section {
                         ForEach(filteredRestaurants) { restaurant in
-                            RestaurantCard(restaurant: restaurant, onOpen: delegate)
+                            RestaurantCard(restaurant: restaurant, onOpen: onOpen)
                         }
                     }
                 }

@@ -48,7 +48,6 @@ class FetchRestaurantDetailsUseCase {
         return Restaurant(
             id: id,
             name: item.name ?? "Unknown",
-            tags: [],
             latitude: coordinate.latitude,
             longitude: coordinate.longitude
         )

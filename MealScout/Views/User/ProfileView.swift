@@ -13,7 +13,7 @@ struct ProfileView: View {
     @Environment(\.dismiss) var dismiss
     @State private var viewModel = ProfileViewModel()
     private let onNavigate: (CLLocationCoordinate2D)->Void
-    @State private var addingList: Bool = false
+    private let onOpen: (_ selectedId: String) -> Void
     
     private static let countryCodes = Locale.Region.isoRegions
         .map(\.identifier)
@@ -24,7 +24,10 @@ struct ProfileView: View {
                 == .orderedAscending
         }
     
-    init(onNavigate: @escaping(CLLocationCoordinate2D)->Void) { self.onNavigate = onNavigate }
+    init(onNavigate: @escaping(CLLocationCoordinate2D)->Void, onOpen: @escaping(_ selectedId: String)->Void) {
+        self.onNavigate = onNavigate
+        self.onOpen = onOpen
+    }
     
     var sectionPicker: some View {
         Section {
@@ -111,8 +114,8 @@ struct ProfileView: View {
                         },
                     )
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button {
-                            viewModel.deleteLocation(id: location.id, session: self.session, name: location.name)
+                        Button(role: .destructive) {
+                            viewModel.removeLocation(id: location.id, session: self.session, name: location.name)
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
@@ -141,7 +144,7 @@ struct ProfileView: View {
             case .profile:     profileForm
             case .reviews:     Text("Reviews")
             case .locations:   locationsList
-            case .restaurants: Text("Lists")
+            case .restaurants: restaurantLists
             }
         }
         .safeAreaInset(edge: .top) {
@@ -176,17 +179,34 @@ struct ProfileView: View {
         return await viewModel.renameLocation(id: id, newName: name, session: session)
     }
     
-    var restaurantList: some View {
-        VStack {
+    var restaurantLists: some View {
+        Section {
             if let lists = session.appUser?.privateData.restaurantLists {
                 ForEach(lists) { list in
-                    Text(list.name)
+                    NavigationLink {
+                        RestaurantListView(list: list, onOpen: onOpen)
+                    } label: {
+                        RestaurantListItem(
+                            list: list,
+                            onChangeName: { id, newName in
+                                await viewModel.renameList(id: id, newName: newName, session: session)
+                            }
+                        )
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            viewModel.removeList(id: list.id, session: session, name: list.name)
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
                 }
             }
             
-            if !addingList {
+            if !viewModel.addingList {
                 Button {
-                    addingList = true
+                    viewModel.addingList = true
+                    viewModel.listName = ""
                 } label: {
                     HStack {
                         Image(systemName: "plus")
@@ -194,8 +214,27 @@ struct ProfileView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
+                .frame(alignment: .center)
             } else {
-                
+                HStack {
+                    TextField("Enter a name for your new list...", text: $viewModel.listName)
+                    
+                    // Submit button
+                    Button {
+                        Task {
+                            await viewModel.addList(session: session)
+                        }
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }.buttonStyle(.icon(.green))
+                    
+                    // Cancel Button
+                    Button {
+                        viewModel.addingList = false
+                    } label: {
+                        Image(systemName: "xmark")
+                    }.buttonStyle(.icon(.red))
+                }
             }
         }
     }

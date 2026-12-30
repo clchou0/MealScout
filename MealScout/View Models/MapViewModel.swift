@@ -78,6 +78,7 @@ class MapViewModel {
     func goToRestaurant(id: String) {
         Task {
             if let restaurantItem = await FetchMapItem.getByString(from: id) {
+                zoomToLocation(restaurantItem.location.coordinate)
                 mapItem = restaurantItem
                 presentResultsSheet = false
             }

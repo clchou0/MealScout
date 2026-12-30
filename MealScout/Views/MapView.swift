@@ -80,10 +80,16 @@ struct MapView: View {
             
             .environment(session)
             .sheet(isPresented: $showAccount) {
-                AccountView(onNavigate: { location in
-                    viewModel.targetLocationCoordinate = location
-                    viewModel.zoomToLocation(location)
-                })
+                AccountView(
+                    onNavigate: { location in
+                        viewModel.targetLocationCoordinate = location
+                        viewModel.zoomToLocation(location)
+                    },
+                    onOpen: { id in
+                        showAccount = false
+                        viewModel.goToRestaurant(id: id)
+                    }
+                )
             }
             .sheet(isPresented: $viewModel.presentRestaurantSheet, onDismiss: {
                 viewModel.selectedFeature = nil
@@ -134,10 +140,12 @@ struct MapView: View {
             .sheet(isPresented: $viewModel.presentResultsSheet, onDismiss: {
                 Task { await viewModel.reloadFilteredRestaurants() }
             }) {
-                FilterResultsSheet(delegate: { id in
-                    viewModel.goToRestaurant(id: id)
-                },
-                                   filteredRestaurants: viewModel.filteredRestaurants)
+                FilterResultsSheet(
+                    onOpen: { id in
+                        viewModel.goToRestaurant(id: id)
+                    },
+                    filteredRestaurants: viewModel.filteredRestaurants
+                )
             }
             .resultAlert(alertItem: $viewModel.alertItem)
     }

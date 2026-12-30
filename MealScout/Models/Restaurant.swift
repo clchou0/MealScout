@@ -14,7 +14,7 @@ struct Restaurant: Identifiable, Codable, Equatable {
     /// Raw string value of the MapKit identifier
     let id: String
     var name: String
-    var tags: [CuisineTag]
+    var tags: [CuisineTag] = []
     var latitude: Double
     var longitude: Double
     // Ratings section: displays as a
@@ -23,20 +23,6 @@ struct Restaurant: Identifiable, Codable, Equatable {
     
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
-    }
-    
-    init(
-        id: String,
-        name: String,
-        tags: [CuisineTag],
-        latitude: Double,
-        longitude: Double
-    ) {
-        self.id = id
-        self.name = name
-        self.tags = tags
-        self.latitude = latitude
-        self.longitude = longitude
     }
     
     mutating func updateRatings(rating: RatingScores) {
